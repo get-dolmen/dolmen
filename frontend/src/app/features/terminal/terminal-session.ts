@@ -109,6 +109,29 @@ export class TerminalSession {
     this.pendingPastes = [];
   }
 
+  public hasSelection(): boolean {
+    return this.terminal.hasSelection();
+  }
+
+  public copySelection() {
+    const selection = this.terminal.getSelection();
+    if (selection) void Clipboard.SetText(selection);
+  }
+
+  public async pasteClipboard() {
+    const text = await Clipboard.Text().catch(() => '');
+    if (text) this.terminal.paste(text);
+  }
+
+  public selectAll() {
+    this.terminal.selectAll();
+  }
+
+  /** Clears the screen and the scrollback, keeping the prompt line. */
+  public clear() {
+    this.terminal.clear();
+  }
+
   public focus() {
     this.terminal.focus();
   }

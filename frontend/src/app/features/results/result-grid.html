@@ -16,5 +16,47 @@
   [animateRows]="false"
   [suppressCellFocus]="false"
   (gridReady)="onGridReady($event)"
+  [preventDefaultOnContextMenu]="true"
   (cellKeyDown)="onCellKeyDown($event)"
+  (cellContextMenu)="onCellContextMenu($event)"
 />
+<!-- Portaled to the body: inline results sit in a transformed, clipped host. -->
+<ng-template #menuTemplate>
+  @if (cellMenu(); as menuPosition) {
+    <div
+      class="menu"
+      role="menu"
+      [style.left.px]="menuPosition.x"
+      [style.top.px]="menuPosition.y"
+      (dmClickOutside)="closeMenu()"
+    >
+      <button
+        class="menu-item"
+        role="menuitem"
+        [disabled]="menuPosition.columnIndex < 0"
+        (click)="copyValue(menuPosition)"
+      >
+        Copy value<span class="hint">{{ modifierKey }}C</span>
+      </button>
+      <button
+        class="menu-item"
+        role="menuitem"
+        [disabled]="menuPosition.columnIndex < 0"
+        (click)="copyColumnName(menuPosition)"
+      >
+        Copy column name
+      </button>
+      <button class="menu-item" role="menuitem" (click)="copyRow(menuPosition)">
+        Copy row as TSV
+      </button>
+      <button
+        class="menu-item"
+        role="menuitem"
+        [disabled]="selectedRows().length < 2"
+        (click)="copySelection()"
+      >
+        Copy selected rows ({{ selectedRows().length }})
+      </button>
+    </div>
+  }
+</ng-template>

@@ -1,8 +1,23 @@
-import { Component, effect, inject, input, untracked } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  EnvironmentInjector,
+  type OnDestroy,
+  type TemplateRef,
+  ViewContainerRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   AllCommunityModule,
   ModuleRegistry,
+  type CellContextMenuEvent,
   type CellKeyDownEvent,
   type ColDef,
   type FullWidthCellKeyDownEvent,
@@ -10,13 +25,23 @@ import {
   type GridReadyEvent,
 } from 'ag-grid-community';
 import { Commands } from '../../core/commands';
-import { isMac } from '../../core/ui';
+import { MOD, isMac } from '../../core/ui';
+import { ClickOutside, clampMenu } from '../../shared/click-outside';
 import type { Cell, QueryResult } from '../../core/models';
 import { cellText, displayCell } from '../../shared/cell';
 import { estimateColumnWidth, gridTheme } from '../../shared/grid';
 import { rowsToTSV } from './tsv';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+/** Where a cell menu opened, and on which cell. */
+interface CellMenu {
+  x: number;
+  y: number;
+  row: Cell[];
+  /** -1 on the row-number column. */
+  columnIndex: number;
+}
 
 const ROW_NUMBER_COLUMN: ColDef = {
   colId: '__row',
@@ -32,7 +57,7 @@ const ROW_NUMBER_COLUMN: ColDef = {
 
 @Component({
   selector: 'dm-result-grid',
-  imports: [AgGridAngular],
+  imports: [AgGridAngular, ClickOutside],
   templateUrl: './result-grid.html',
   styles: `
     :host {
@@ -58,12 +83,19 @@ const ROW_NUMBER_COLUMN: ColDef = {
     }
   `,
 })
-export class ResultGrid {
+export class ResultGrid implements OnDestroy {
   private commandService = inject(Commands);
   public readonly result = input.required<QueryResult>();
   /** Shows long text in a tooltip on hover (off inline, where it covers the code). */
   public readonly tooltips = input(true);
   public readonly theme = gridTheme;
+  public readonly modifierKey = MOD;
+  public readonly cellMenu = signal<CellMenu | null>(null);
+  private menuTemplate = viewChild.required<TemplateRef<unknown>>('menuTemplate');
+  private menuOutlet?: DomPortalOutlet;
+  private applicationRef = inject(ApplicationRef);
+  private environmentInjector = inject(EnvironmentInjector);
+  private viewContainerRef = inject(ViewContainerRef);
 
   public readonly defaultColumnDefinition: ColDef = {
     sortable: true,
@@ -140,6 +172,58 @@ export class ResultGrid {
         rowsToTSV(this.result().columns, [event.data as Cell[]], false),
       );
     }
+  }
+
+  public onCellContextMenu(event: CellContextMenuEvent) {
+    const mouseEvent = event.event as MouseEvent | undefined;
+    if (!mouseEvent || !event.data) return;
+    mouseEvent.preventDefault();
+    const columnId = event.column.getColId();
+    // Keyboard-opened menus (Shift+F10) carry no pointer coordinates.
+    const pointerX = mouseEvent instanceof MouseEvent ? mouseEvent.clientX : 8;
+    const pointerY = mouseEvent instanceof MouseEvent ? mouseEvent.clientY : 8;
+    this.cellMenu.set({
+      ...clampMenu(pointerX, pointerY, 230, 160),
+      row: event.data as Cell[],
+      columnIndex: /^c\d+$/.test(columnId) ? Number(columnId.slice(1)) : -1,
+    });
+    // Its own container each time: disposing an outlet removes its element.
+    this.menuOutlet?.dispose();
+    const container = document.body.appendChild(document.createElement('div'));
+    this.menuOutlet = new DomPortalOutlet(container, this.applicationRef, this.environmentInjector);
+    this.menuOutlet.attachTemplatePortal(
+      new TemplatePortal(this.menuTemplate(), this.viewContainerRef),
+    );
+  }
+
+  public closeMenu() {
+    this.cellMenu.set(null);
+    this.menuOutlet?.dispose();
+    this.menuOutlet = undefined;
+  }
+
+  public ngOnDestroy() {
+    this.menuOutlet?.dispose();
+  }
+
+  public copyValue(menu: CellMenu) {
+    this.closeMenu();
+    void this.commandService.copy(cellText(menu.row[menu.columnIndex]));
+  }
+
+  public copyColumnName(menu: CellMenu) {
+    this.closeMenu();
+    void this.commandService.copy(this.result().columns[menu.columnIndex]?.name ?? '');
+  }
+
+  public copyRow(menu: CellMenu) {
+    this.closeMenu();
+    void this.commandService.copy(rowsToTSV(this.result().columns, [menu.row], false));
+  }
+
+  public copySelection() {
+    this.closeMenu();
+    void this.commandService.copy(rowsToTSV(this.result().columns, this.selectedRows(), true));
   }
 
   public selectedRows(): Cell[][] {

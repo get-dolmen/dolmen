@@ -3,6 +3,9 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as agent$0 from "./internal/agent/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as driver$0 from "./internal/driver/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -13,6 +16,18 @@ import * as sshtunnel$0 from "./internal/sshtunnel/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as tabledata$0 from "./internal/tabledata/models.js";
+
+/**
+ * AgentRequest starts a coding agent in a new terminal.
+ */
+export interface AgentRequest {
+    "id": string;
+    "agent": agent$0.Kind;
+    "command": string;
+    "columns": number;
+    "rows": number;
+    "context": agent$0.Context;
+}
 
 /**
  * ConnectionView is a saved connection as the UI sees it: no password.

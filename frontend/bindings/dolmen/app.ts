@@ -13,6 +13,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as agent$0 from "./internal/agent/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as driver$0 from "./internal/driver/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -143,6 +146,14 @@ export function DeleteScratch(id: string): $CancellablePromise<void> {
     return $Call.ByID(3006215720, id);
 }
 
+/**
+ * DetectAgents returns the agents installed on this computer, looked up
+ * through the login shell so the user's PATH applies.
+ */
+export function DetectAgents(): $CancellablePromise<agent$0.Kind[] | null> {
+    return $Call.ByID(131824692);
+}
+
 export function Disconnect(id: string): $CancellablePromise<void> {
     return $Call.ByID(3864343059, id);
 }
@@ -207,6 +218,14 @@ export function ImportScratch(newID: string, connID: string, database: string): 
  */
 export function InstallUpdate(tag: string): $CancellablePromise<$models.InstallResult> {
     return $Call.ByID(2443992793, tag);
+}
+
+/**
+ * LaunchAgent starts an agent in a terminal, in Dolmen's agent workspace,
+ * wired to the MCP server when it is listening and briefed on the context.
+ */
+export function LaunchAgent(request: $models.AgentRequest): $CancellablePromise<void> {
+    return $Call.ByID(2981248747, request);
 }
 
 /**

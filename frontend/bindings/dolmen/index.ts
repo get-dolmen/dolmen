@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    AgentRequest,
     ConnectionView,
     DatabaseList,
     ExportResult,

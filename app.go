@@ -41,6 +41,7 @@ type App struct {
 	gitSync     *gitsync.Service
 	mcp         *mcp.Service
 	terminals   *terminal.Manager
+	configDir   string
 	initErr     error
 
 	// Set by InstallUpdate: whether an update was installed, and the argv
@@ -69,6 +70,7 @@ func (a *App) init() error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	a.configDir = dir
 	a.terminals = terminal.NewManager(func(name string, data any) { a.app.Event.Emit(name, data) })
 	a.store = conn.NewStore(dir)
 	a.connections = conn.NewManager()

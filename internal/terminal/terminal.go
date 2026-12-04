@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	"github.com/aymanbagabas/go-pty"
 )
@@ -21,6 +23,11 @@ const (
 )
 
 const (
+	// drainQuiet is how long the output must pause, once the process exited,
+	// before the terminal is closed; drainLimit bounds that wait.
+	drainQuiet     = 100 * time.Millisecond
+	drainLimit     = time.Second
+	drainPoll      = 20 * time.Millisecond
 	readBufferSize = 32 * 1024
 	defaultColumns = 80
 	defaultRows    = 24
@@ -66,6 +73,10 @@ type session struct {
 	terminal pty.Pty
 	command  *pty.Cmd
 	closing  sync.Once
+	// lastOutput is when output last arrived, in Unix nanoseconds.
+	lastOutput atomic.Int64
+	// readDone closes once the output is fully read.
+	readDone chan struct{}
 }
 
 // NewManager returns a manager that reports output and exits through emit.
@@ -99,26 +110,47 @@ func (m *Manager) Open(spec Spec) error {
 		_ = terminal.Close()
 		return fmt.Errorf("starting %s: %w", spec.Program, err)
 	}
-	running := &session{terminal: terminal, command: command}
+	running := &session{terminal: terminal, command: command, readDone: make(chan struct{})}
 	m.terminals[spec.ID] = running
 	go m.pump(spec.ID, running)
+	go m.await(spec.ID, running)
 	return nil
 }
 
-// pump forwards the output until the terminal closes, then reports the exit.
+// pump forwards the output until the terminal closes.
 func (m *Manager) pump(id string, running *session) {
+	defer close(running.readDone)
 	buffer := make([]byte, readBufferSize)
 	for {
 		count, err := running.terminal.Read(buffer)
 		if count > 0 {
+			running.lastOutput.Store(time.Now().UnixNano())
 			m.emit(OutputEvent, Output{ID: id, Data: base64.StdEncoding.EncodeToString(buffer[:count])})
 		}
 		if err != nil {
+			return
+		}
+	}
+}
+
+// await ends the terminal when its process exits, then reports the exit.
+// The pseudo-terminal's other end stays open in this process, so on Linux
+// reading would never end by itself: the terminal is closed once the last
+// output has been read.
+func (m *Manager) await(id string, running *session) {
+	exitCode := exitCodeOf(running.command.Wait())
+	exitedAt := time.Now()
+	for deadline := exitedAt.Add(drainLimit); time.Now().Before(deadline); time.Sleep(drainPoll) {
+		quietSince := time.Unix(0, running.lastOutput.Load())
+		if quietSince.Before(exitedAt) {
+			quietSince = exitedAt
+		}
+		if time.Since(quietSince) >= drainQuiet {
 			break
 		}
 	}
-	exitCode := exitCodeOf(running.command.Wait())
 	running.close()
+	<-running.readDone
 	m.mu.Lock()
 	if m.terminals[id] == running {
 		delete(m.terminals, id)

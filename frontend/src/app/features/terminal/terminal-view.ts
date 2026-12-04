@@ -19,6 +19,7 @@ import { terminalTheme } from './terminal-theme';
 @Component({
   selector: 'dm-terminal-view',
   template: '<div class="host" #host></div>',
+  host: { '[attr.data-terminal-id]': 'tab().id' },
   styles: `
     :host {
       position: relative;

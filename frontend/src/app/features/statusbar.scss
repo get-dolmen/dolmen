@@ -2,10 +2,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 24px;
-  padding: 0 12px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
+  height: 26px;
+  padding: 0 calc(var(--island-gap) + 8px);
+  background: transparent;
   font-size: var(--fs-xs);
   color: var(--text-muted);
   flex: none;

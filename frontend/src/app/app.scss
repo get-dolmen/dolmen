@@ -3,20 +3,36 @@
   flex-direction: column;
   height: 100vh;
 }
+/*
+ * Islands: every working area is a rounded card floating on the window
+ * backdrop, with a narrow gap between cards that doubles as the resize handle.
+ */
+@mixin island {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-island);
+}
 .main {
   flex: 1;
   display: flex;
   min-height: 0;
+  padding: 0 var(--island-gap);
 }
 .work {
+  @include island;
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-top: 2px solid transparent;
 }
+/* A read-only connection rims its island in amber. */
 .work.ro {
-  border-top-color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--border));
+  box-shadow:
+    inset 0 2px 0 var(--warn),
+    var(--shadow-island);
 }
 .sql,
 .data,
@@ -50,19 +66,16 @@
   min-height: 90px;
 }
 .sidebar {
+  @include island;
   flex: none;
   min-width: 180px;
   max-width: 60vw;
-  border-left: 1px solid var(--border);
 }
 .scratch-left {
+  @include island;
   flex: none;
   min-width: 180px;
   max-width: 50vw;
-  height: 100%;
-  border-top: 0;
-  border-right: 1px solid var(--border);
-  background: var(--bg);
 }
 .split {
   flex: none;
@@ -84,16 +97,22 @@
   top: -3px;
   bottom: -3px;
 }
+/* Between two islands the handle is the gap itself; a line shows on hover. */
 .split.v {
-  width: 0;
+  width: var(--island-gap);
   cursor: col-resize;
 }
 .split.v::after {
-  top: 0;
-  bottom: 0;
-  left: -3px;
-  right: -3px;
+  top: var(--radius-lg);
+  bottom: var(--radius-lg);
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 1px;
+  transition: background var(--duration-fast);
 }
-.split:hover {
+.split.v:hover::after {
+  background: var(--accent);
+}
+.split.h:hover {
   background: var(--accent);
 }

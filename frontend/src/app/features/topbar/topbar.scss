@@ -5,9 +5,8 @@
   align-items: center;
   gap: 12px;
   height: 44px;
-  padding: 0 10px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  padding: 0 calc(var(--island-gap) + 4px);
+  background: transparent;
   --wails-draggable: drag;
   flex: none;
 }
@@ -38,9 +37,10 @@
   height: 30px;
   max-width: 260px;
   padding: 0 10px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-panel);
+  box-shadow: var(--shadow-island);
   cursor: pointer;
   font-weight: 500;
 }
@@ -76,7 +76,8 @@
   padding: 0 6px 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-sunken);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-island);
   color: var(--text-faint);
   cursor: text;
   text-align: left;

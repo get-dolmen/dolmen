@@ -15,6 +15,9 @@ import { TabBar } from './features/tabs/tab-bar';
 import { TableData } from './features/table-data/table-data';
 import { Topbar } from './features/topbar/topbar';
 
+/** Window edge to the middle of the gap next to a side island: one gap and a half, in pixels. */
+const ISLAND_EDGE = 9;
+
 @Component({
   selector: 'app-root',
   imports: [
@@ -76,7 +79,7 @@ export class App {
     this.drag(event, 'col-resize', (moveEvent) => {
       const width = Math.min(
         window.innerWidth * 0.6,
-        Math.max(180, window.innerWidth - moveEvent.clientX),
+        Math.max(180, window.innerWidth - moveEvent.clientX - ISLAND_EDGE),
       );
       this.uiState.sidebarWidth.set(Math.round(width));
     });
@@ -84,7 +87,10 @@ export class App {
 
   public dragScratches(event: PointerEvent) {
     this.drag(event, 'col-resize', (moveEvent) => {
-      const width = Math.min(window.innerWidth * 0.5, Math.max(180, moveEvent.clientX));
+      const width = Math.min(
+        window.innerWidth * 0.5,
+        Math.max(180, moveEvent.clientX - ISLAND_EDGE),
+      );
       this.uiState.scratchWidth.set(Math.round(width));
     });
   }

@@ -23,6 +23,7 @@ import (
 	"dolmen/internal/query"
 	"dolmen/internal/scratch"
 	"dolmen/internal/tabledata"
+	"dolmen/internal/terminal"
 )
 
 const metaTimeout = 30 * time.Second
@@ -39,6 +40,7 @@ type App struct {
 	folders     *folder.Store
 	gitSync     *gitsync.Service
 	mcp         *mcp.Service
+	terminals   *terminal.Manager
 	initErr     error
 
 	// Set by InstallUpdate: whether an update was installed, and the argv
@@ -67,6 +69,7 @@ func (a *App) init() error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	a.terminals = terminal.NewManager(func(name string, data any) { a.app.Event.Emit(name, data) })
 	a.store = conn.NewStore(dir)
 	a.connections = conn.NewManager()
 	if a.history, err = history.Open(filepath.Join(dir, "dolmen.db")); err != nil {
@@ -92,6 +95,9 @@ func (a *App) init() error {
 
 // ServiceShutdown releases connections and stores when the application quits.
 func (a *App) ServiceShutdown() error {
+	if a.terminals != nil {
+		a.terminals.CloseAll()
+	}
 	if a.mcp != nil {
 		a.mcp.Stop()
 	}

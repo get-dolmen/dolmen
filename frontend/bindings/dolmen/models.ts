@@ -126,6 +126,15 @@ export interface TableReadResult {
 }
 
 /**
+ * TerminalRequest opens a terminal at the size of its view.
+ */
+export interface TerminalRequest {
+    "id": string;
+    "columns": number;
+    "rows": number;
+}
+
+/**
  * UpdateAsset is the release file the app installs over itself.
  */
 export interface UpdateAsset {

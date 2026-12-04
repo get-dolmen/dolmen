@@ -73,6 +73,13 @@ export function CloseTab(id: string): $CancellablePromise<void> {
 }
 
 /**
+ * CloseTerminal stops the process of a terminal.
+ */
+export function CloseTerminal(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2702963191, id);
+}
+
+/**
  * Commit commits the tab's manual transaction.
  */
 export function Commit(tabID: string): $CancellablePromise<query$0.TxStatus> {
@@ -296,6 +303,14 @@ export function OpenScratch(id: string): $CancellablePromise<scratch$0.Tab> {
 }
 
 /**
+ * OpenTerminal starts the user's login shell in a new terminal, in the home
+ * directory. Its output arrives as terminal:output events.
+ */
+export function OpenTerminal(request: $models.TerminalRequest): $CancellablePromise<void> {
+    return $Call.ByID(2247958725, request);
+}
+
+/**
  * PickSQLiteFile shows a native open dialog; "" when cancelled.
  */
 export function PickSQLiteFile(): $CancellablePromise<string> {
@@ -346,6 +361,13 @@ export function ReleaseTabSession(id: string): $CancellablePromise<void> {
  */
 export function RenameScratch(id: string, name: string): $CancellablePromise<string> {
     return $Call.ByID(1434366071, id, name);
+}
+
+/**
+ * ResizeTerminal follows the size of a terminal's view, in character cells.
+ */
+export function ResizeTerminal(id: string, columns: number, rows: number): $CancellablePromise<void> {
+    return $Call.ByID(1887984285, id, columns, rows);
 }
 
 /**
@@ -449,4 +471,11 @@ export function TxStatus(tabID: string): $CancellablePromise<query$0.TxStatus> {
  */
 export function Version(): $CancellablePromise<$models.VersionInfo> {
     return $Call.ByID(2431199839);
+}
+
+/**
+ * WriteTerminal sends keyboard input to a terminal.
+ */
+export function WriteTerminal(id: string, data: string): $CancellablePromise<void> {
+    return $Call.ByID(146795716, id, data);
 }

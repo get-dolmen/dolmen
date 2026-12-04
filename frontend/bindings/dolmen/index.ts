@@ -15,6 +15,7 @@ export type {
     TableApplyResult,
     TableCountResult,
     TableReadResult,
+    TerminalRequest,
     UpdateAsset,
     UpdateInfo,
     VersionInfo

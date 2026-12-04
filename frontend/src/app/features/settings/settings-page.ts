@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MOD, Ui, type SettingsSection } from '../../core/ui';
 import { Icon } from '../../shared/icon';
+import { AgentSettings } from './agent-settings';
 import { AppearanceSettings } from './appearance-settings';
 import { EditorSettings } from './editor-settings';
 import { LayoutSettings } from './layout-settings';
@@ -42,6 +43,12 @@ const SECTION_GROUPS: { label: string; sections: SectionEntry[] }[] = [
     label: 'Integrations',
     sections: [
       {
+        id: 'agent',
+        label: 'Agent',
+        icon: 'sparkle',
+        description: 'The coding agent the terminal starts, wired to your databases.',
+      },
+      {
         id: 'sync',
         label: 'Git sync',
         icon: 'sync',
@@ -60,7 +67,15 @@ const SECTION_GROUPS: { label: string; sections: SectionEntry[] }[] = [
 /** Application settings: a page over the workspace, one section at a time. */
 @Component({
   selector: 'dm-settings-page',
-  imports: [Icon, AppearanceSettings, LayoutSettings, EditorSettings, SyncSettings, McpSettings],
+  imports: [
+    Icon,
+    AgentSettings,
+    AppearanceSettings,
+    LayoutSettings,
+    EditorSettings,
+    SyncSettings,
+    McpSettings,
+  ],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })

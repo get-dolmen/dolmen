@@ -144,3 +144,17 @@
   border: 1px solid var(--accent);
   border-radius: 2px;
 }
+.availability {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--bg-sunken);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.availability.ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

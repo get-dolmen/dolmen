@@ -1,0 +1,108 @@
+<section>
+  <h4 class="card-title">Agent</h4>
+  <div class="choices" role="radiogroup" aria-label="Agent">
+    @for (option of options; track option.value) {
+      <button
+        type="button"
+        class="choice"
+        role="radio"
+        [class.on]="uiState.agentKind() === option.value"
+        [attr.aria-checked]="uiState.agentKind() === option.value"
+        (click)="uiState.agentKind.set(option.value)"
+      >
+        <span class="name">{{ labels[option.value] }}</span>
+        <span class="hint">{{ option.hint }}</span>
+        @if (availability(option.value); as state) {
+          <span class="availability" [class.ok]="state === 'Installed'">{{ state }}</span>
+        }
+      </button>
+    }
+  </div>
+</section>
+
+@if (uiState.agentKind() === 'custom') {
+  <section>
+    <div class="card">
+      <div class="row stacked">
+        <label class="row-label" for="agent-command">Command</label>
+        <input
+          id="agent-command"
+          class="input mono"
+          [value]="uiState.agentCommand()"
+          (change)="uiState.agentCommand.set($any($event.target).value)"
+          placeholder="opencode, gemini, aider…"
+          spellcheck="false"
+        />
+        <span class="row-hint"
+          >Runs through your login shell. It receives <span class="mono">DOLMEN_MCP_URL</span>,
+          <span class="mono">DOLMEN_MCP_TOKEN</span> and
+          <span class="mono">DOLMEN_MCP_CONFIG</span> (a ready mcpServers file) to reach your
+          databases.</span
+        >
+      </div>
+    </div>
+  </section>
+} @else if (installed() && !installed()!.includes(uiState.agentKind())) {
+  <p class="notice warn">
+    {{ labels[uiState.agentKind()] }} was not found on your PATH: install it, or pick another agent.
+  </p>
+}
+
+<section>
+  <h4 class="card-title">Databases</h4>
+  <div class="card">
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">
+          @if (mcp()?.running) {
+            <span class="state on"></span>Agents can query your databases
+          } @else {
+            <span class="state warn"></span>Agents cannot see your databases
+          }
+        </span>
+        <span class="row-hint">
+          @if (mcp()?.running) {
+            Each agent is wired to Dolmen’s MCP server, with
+            {{ mcp()?.write ? 'read and write' : 'read-only' }} access.
+          } @else {
+            Turn on the MCP server and new agents are wired to it.
+          }
+        </span>
+      </span>
+      <button type="button" class="btn" (click)="uiState.openSettings('mcp')">
+        MCP server settings
+      </button>
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">Briefed on your work</span>
+        <span class="row-hint"
+          >An agent starts in Dolmen’s own workspace with an AGENTS.md describing the tools and the
+          connection, database and schema of the active tab. Claude Code may read without asking;
+          every write asks first.</span
+        >
+      </span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h4 class="card-title">Use</h4>
+  <div class="card">
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">Start an agent</span>
+        <span class="row-hint">The sparkle button of the top bar or of the terminal.</span>
+      </span>
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">Send SQL to it</span>
+        <span class="row-hint"
+          >Right-click in the editor and choose <b>Send to the Agent</b>: the selection, or the
+          statement under the cursor, is pasted into the agent.</span
+        >
+      </span>
+    </div>
+  </div>
+</section>

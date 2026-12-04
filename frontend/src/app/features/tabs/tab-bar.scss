@@ -23,7 +23,7 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-/* Pill tabs; the active one is lifted onto the island's surface. */
+/* Pill tabs. */
 .tab {
   position: relative;
   display: flex;
@@ -44,22 +44,12 @@
   background: var(--bg-hover);
   color: var(--text);
 }
+/* The active tab is lifted onto the island's surface, ringed in its connection's colour. */
 .tab.on {
   background: var(--bg-panel);
-  border-color: var(--border);
+  border-color: var(--conn, var(--accent));
   color: var(--text);
   box-shadow: var(--shadow-island);
-}
-/* The connection's colour underlines the active tab. */
-.tab.on::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: var(--conn, var(--accent));
 }
 .name {
   overflow: hidden;

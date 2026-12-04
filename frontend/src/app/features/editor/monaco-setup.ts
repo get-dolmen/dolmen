@@ -5,6 +5,7 @@ import 'monaco-editor/languages/definitions/pgsql/register';
 import 'monaco-editor/languages/definitions/mysql/register';
 import { KEYWORDS, quoteIdentifier } from '../../core/sql';
 import { isDarkTheme } from '../../core/ui';
+import { withAlpha } from '../../core/accent';
 import type { DbColumn, DbKind, DbTable } from '../../core/models';
 import {
   completionContext,
@@ -41,19 +42,20 @@ function cssVariable(name: string) {
 /** (Re)defines the editor themes from the CSS tokens so Monaco matches the app. */
 export function applyTheme() {
   const isDark = isDarkTheme();
+  const accent = cssVariable('--accent');
   const colors = {
     'editor.background': cssVariable('--bg-panel'),
     'editor.foreground': cssVariable('--text'),
     'editorLineNumber.foreground': cssVariable('--text-faint'),
     'editorLineNumber.activeForeground': cssVariable('--text-muted'),
     'editor.lineHighlightBackground': isDark ? '#ffffff08' : '#00000006',
-    'editor.selectionBackground': isDark ? '#86c09640' : '#467a5530',
-    'editorCursor.foreground': cssVariable('--accent'),
+    'editor.selectionBackground': withAlpha(accent, isDark ? 0.25 : 0.19),
+    'editorCursor.foreground': accent,
     'editorWidget.background': cssVariable('--bg-raised'),
     'editorWidget.border': cssVariable('--border'),
     'editorSuggestWidget.background': cssVariable('--bg-raised'),
     'editorSuggestWidget.border': cssVariable('--border'),
-    'editorSuggestWidget.selectedBackground': isDark ? '#86c09630' : '#467a5522',
+    'editorSuggestWidget.selectedBackground': withAlpha(accent, isDark ? 0.19 : 0.13),
     'editorGutter.background': cssVariable('--bg-panel'),
   };
   monaco.editor.defineTheme('dolmen', {

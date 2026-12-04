@@ -114,6 +114,7 @@ export class TerminalView {
     // Follow the appearance: an explicit theme, or the OS one under "system".
     effect(() => {
       this.uiState.theme();
+      this.uiState.accent();
       queueMicrotask(() => this.session?.setTheme(terminalTheme()));
     });
     const media = matchMedia('(prefers-color-scheme: dark)');

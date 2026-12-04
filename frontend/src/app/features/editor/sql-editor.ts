@@ -19,6 +19,7 @@ import { RunStore } from '../../core/run.store';
 import { SchemaStore } from '../../core/schema.store';
 import { TabStore } from '../../core/tab.store';
 import { Ui, applyThemeAttribute } from '../../core/ui';
+import { applyAccent } from '../../core/accent';
 import { monacoLanguage } from '../../core/sql';
 import { formatSql } from '../../core/sql-format';
 import { InlineZones } from './inline-zones';
@@ -69,11 +70,13 @@ export class SqlEditor implements EditorHandle, OnDestroy {
   public constructor() {
     afterNextRender(() => this.create());
 
-    // Repaint Monaco from the CSS tokens when the light/dark setting changes.
+    // Repaint Monaco from the CSS tokens when the appearance or the accent changes.
     effect(() => {
       const theme = this.uiState.theme();
+      const accent = this.uiState.accent();
       untracked(() => {
         applyThemeAttribute(theme);
+        applyAccent(accent);
         applyTheme();
       });
     });

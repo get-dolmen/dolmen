@@ -11,7 +11,7 @@
   /*
    * "Graphite and moss": the window is a quiet graphite backdrop and every
    * working area (explorer, editor, results, terminal) floats on it as an
-   * island. Moss stays the one accent, for focus and primary actions.
+   * island. One accent (moss by default) marks focus and primary actions.
    */
   --bg-window: #e7e8ea; /* backdrop the islands sit on */
   --bg: #f5f6f7; /* bars and headers inside an island */
@@ -25,16 +25,18 @@
   --text: #22262c;
   --text-muted: #5a616c;
   --text-faint: #8b919b;
-  --accent: #467a55; /* moss */
-  --accent-hover: #3a6747;
-  --accent-soft: rgba(70, 122, 85, 0.12);
-  --accent-text: #ffffff;
+  /* The accent is chosen in Settings › Appearance (core/accent.ts sets the
+     --accent-light / --accent-dark pairs); its other shades derive from it. */
+  --accent: var(--accent-light, #467a55);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, #000000);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-text: var(--accent-text-light, #ffffff);
   --danger: #b4392f;
   --danger-soft: rgba(180, 57, 47, 0.1);
   --warn: #9a6a12;
   --warn-soft: rgba(154, 106, 18, 0.13);
   --null: #9aa0a8;
-  --focus: 0 0 0 2px rgba(70, 122, 85, 0.45);
+  --focus: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
   --shadow: 0 12px 36px rgba(14, 17, 22, 0.16), 0 2px 6px rgba(14, 17, 22, 0.08);
   --shadow-island: 0 1px 2px rgba(14, 17, 22, 0.05);
   --terminal-bg: #fbfbfc;
@@ -67,16 +69,16 @@
   --text: #dadde2;
   --text-muted: #8f95a0;
   --text-faint: #646b76;
-  --accent: #86c096;
-  --accent-hover: #a0d0ad;
-  --accent-soft: rgba(134, 192, 150, 0.14);
-  --accent-text: #0f1d13;
+  --accent: var(--accent-dark, #86c096);
+  --accent-hover: color-mix(in srgb, var(--accent) 82%, #ffffff);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-text: var(--accent-text-dark, #111418);
   --danger: #ef7f72;
   --danger-soft: rgba(239, 127, 114, 0.13);
   --warn: #e0ad55;
   --warn-soft: rgba(224, 173, 85, 0.14);
   --null: #5f6670;
-  --focus: 0 0 0 2px rgba(134, 192, 150, 0.5);
+  --focus: 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent);
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
   --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.25);
   --terminal-bg: #141619;

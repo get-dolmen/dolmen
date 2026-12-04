@@ -1,5 +1,6 @@
 import type { ITheme } from '@xterm/xterm';
 import { isDarkTheme } from '../../core/ui';
+import { withAlpha } from '../../core/accent';
 
 function cssVariable(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -47,12 +48,13 @@ const ANSI_DARK = {
 /** The xterm.js theme matching the current appearance of the window. */
 export function terminalTheme(): ITheme {
   const background = cssVariable('--terminal-bg');
+  const accent = cssVariable('--accent');
   return {
     ...(isDarkTheme() ? ANSI_DARK : ANSI_LIGHT),
     background,
     foreground: cssVariable('--text'),
-    cursor: cssVariable('--accent'),
+    cursor: accent,
     cursorAccent: background,
-    selectionBackground: isDarkTheme() ? '#86c09650' : '#467a5538',
+    selectionBackground: withAlpha(accent, isDarkTheme() ? 0.31 : 0.22),
   };
 }

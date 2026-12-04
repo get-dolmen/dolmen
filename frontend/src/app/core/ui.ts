@@ -2,6 +2,7 @@ import { Injectable, effect, signal } from '@angular/core';
 import { readJson, writeJson } from './storage';
 import { clampFormatWidth } from './sql-format';
 import type { AgentKind } from './models';
+import { DEFAULT_ACCENT, applyAccent, isAccent, type Accent } from './accent';
 
 const STORAGE_KEY = 'dolmen.ui';
 
@@ -27,6 +28,8 @@ interface Persisted {
   formatWidth: number;
   /** Height of the terminal island under the editor, in pixels. */
   terminalHeight: number;
+  /** Accent colour: a preset ID or #rrggbb. */
+  accent: Accent;
   /** The coding agent the agent button starts. */
   agentKind: AgentKind;
   /** Command line of the custom agent. */
@@ -57,8 +60,9 @@ export function applyThemeAttribute(theme: Theme) {
 
 /** Applies the saved theme before Angular bootstraps, so the window never flashes the wrong colours. */
 export function applyStoredTheme() {
-  const theme = loadPersisted().theme;
+  const { theme, accent } = loadPersisted();
   applyThemeAttribute(isTheme(theme) ? theme : 'system');
+  applyAccent(isAccent(accent) ? accent : DEFAULT_ACCENT);
 }
 
 /** True when the app currently renders dark colours (explicit setting or OS preference). */
@@ -101,6 +105,10 @@ export class Ui {
   /** The terminal island under the editor; its terminals live on while it is hidden. */
   public readonly terminalOpen = signal(false);
   public readonly terminalHeight = signal(this.saved.terminalHeight ?? 280);
+  /** Accent colour of focus and primary actions. */
+  public readonly accent = signal<Accent>(
+    isAccent(this.saved.accent) ? this.saved.accent : DEFAULT_ACCENT,
+  );
   public readonly agentKind = signal<AgentKind>(
     isAgentKind(this.saved.agentKind) ? this.saved.agentKind : 'claude',
   );
@@ -122,6 +130,7 @@ export class Ui {
   public constructor() {
     // Paint the remembered theme as soon as the store exists, then on every change.
     effect(() => applyThemeAttribute(this.theme()));
+    effect(() => applyAccent(this.accent()));
 
     effect(() => {
       const persisted: Persisted = {
@@ -135,6 +144,7 @@ export class Ui {
         inlineResults: this.inlineResults(),
         formatWidth: this.formatWidth(),
         terminalHeight: this.terminalHeight(),
+        accent: this.accent(),
         agentKind: this.agentKind(),
         agentCommand: this.agentCommand(),
       };

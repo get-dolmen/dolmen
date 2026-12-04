@@ -112,6 +112,11 @@ export class Commands {
           run: () => this.formatSql(active.id),
         },
         {
+          id: 'agent-send-sql',
+          label: `Send the statement to ${this.agentStore.label()}`,
+          run: () => void this.agentStore.sendSql(),
+        },
+        {
           id: 'save-scratch',
           label: `Save ${active.name}`,
           hint: `${MOD}S`,

@@ -1,14 +1,16 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { Api, errorText } from './api';
 import { ConnectionStore } from './connection.store';
+import { EditorBridge } from './editor-bridge';
 import { AGENT_LABELS, KIND_LABELS, type AgentContext } from './models';
 import { SchemaStore } from './schema.store';
 import { TabStore } from './tab.store';
 import { TerminalStore } from './terminal.store';
 import { Toasts } from './toast';
 import { Ui } from './ui';
+import { statementAround } from '../features/editor/completion';
 
-/** Starts coding agents in the terminal island. */
+/** Starts coding agents in the terminal island and hands them SQL. */
 @Injectable({ providedIn: 'root' })
 export class AgentStore {
   private api = inject(Api);
@@ -17,6 +19,7 @@ export class AgentStore {
   private connectionStore = inject(ConnectionStore);
   private schemaStore = inject(SchemaStore);
   private tabStore = inject(TabStore);
+  private editorBridge = inject(EditorBridge);
   private toastService = inject(Toasts);
 
   public readonly label = computed(() => AGENT_LABELS[this.uiState.agentKind()]);
@@ -68,5 +71,34 @@ export class AgentStore {
             throw error;
           }),
     });
+  }
+
+  /**
+   * Pastes the selection, else the statement under the cursor, into the
+   * active agent, starting one when none runs.
+   */
+  public async sendSql() {
+    const target = this.editorBridge.runTarget('cursor');
+    const sql = (
+      target && target.cursor >= 0 ? statementAround(target.sql, target.cursor).text : target?.sql
+    )?.trim();
+    if (!sql) {
+      this.toastService.error('Nothing to send: the editor is empty.');
+      return;
+    }
+    const text = '```sql\n' + sql + '\n```\n';
+    const active = this.terminalStore.active();
+    const agent = active?.agent && active.exitCode === undefined ? active : undefined;
+    const running =
+      agent ?? this.terminalStore.tabs().find((tab) => tab.agent && tab.exitCode === undefined);
+    if (running) {
+      this.terminalStore.show();
+      this.terminalStore.activate(running.id);
+      this.terminalStore.pasteInto(running.id, text);
+      return;
+    }
+    await this.launch();
+    const launched = this.terminalStore.active();
+    if (launched?.agent) this.terminalStore.pasteInto(launched.id, text);
   }
 }

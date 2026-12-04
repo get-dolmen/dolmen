@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { AgentStore } from '../../core/agent.store';
 import { Commands } from '../../core/commands';
 import { ConnectionStore } from '../../core/connection.store';
 import { EditorBridge, type EditorHandle, type RunTarget } from '../../core/editor-bridge';
@@ -52,6 +53,7 @@ export class SqlEditor implements EditorHandle, OnDestroy {
   private uiState = inject(Ui);
   private runStore = inject(RunStore);
   private commandService = inject(Commands);
+  private agentStore = inject(AgentStore);
   private applicationRef = inject(ApplicationRef);
   private environmentInjector = inject(EnvironmentInjector);
   private hostElement = viewChild.required<ElementRef<HTMLDivElement>>('host');
@@ -142,6 +144,13 @@ export class SqlEditor implements EditorHandle, OnDestroy {
       contextMenuGroupId: '1_modification',
       contextMenuOrder: 0,
       run: () => this.commandService.formatSql(),
+    });
+    this.editor.addAction({
+      id: 'dolmen.send-to-agent',
+      label: 'Send to the Agent',
+      contextMenuGroupId: '1_modification',
+      contextMenuOrder: 1,
+      run: () => void this.agentStore.sendSql(),
     });
     this.resizeObserver = new ResizeObserver(() => this.editor?.layout());
     this.resizeObserver.observe(this.hostElement().nativeElement);

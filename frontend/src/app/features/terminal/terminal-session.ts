@@ -8,6 +8,11 @@ import { isMac, isWindows } from '../../core/ui';
 const FONT_SIZE = 13;
 const SCROLLBACK_LINES = 10_000;
 const RESIZE_DEBOUNCE_MILLISECONDS = 50;
+/** A program has drawn its prompt once its output paused this long. */
+const SETTLED_MILLISECONDS = 600;
+/** Pastes wait at most this long for the program to settle. */
+const PASTE_WAIT_LIMIT_MILLISECONDS = 10_000;
+const PASTE_POLL_MILLISECONDS = 150;
 
 /** What a session needs from the backend. */
 export interface TerminalBackend {
@@ -24,8 +29,11 @@ export class TerminalSession {
   private readonly disposers: (() => void)[] = [];
   private resizeTimer: ReturnType<typeof setTimeout> | undefined;
   private started = false;
-  /** Pastes received before the process started. */
+  /** Pastes waiting for the program to draw its prompt. */
   private pendingPastes: string[] = [];
+  private pasteTimer: ReturnType<typeof setInterval> | undefined;
+  private startedAt = 0;
+  private lastOutputAt = 0;
 
   public constructor(
     private readonly backend: TerminalBackend,
@@ -63,14 +71,14 @@ export class TerminalSession {
     try {
       await this.backend.start(this.terminal.cols, this.terminal.rows);
       this.started = true;
-      this.pendingPastes.forEach((text) => this.terminal.paste(text));
-      this.pendingPastes = [];
+      this.startedAt = Date.now();
     } catch (error) {
       this.terminal.writeln(`\x1b[31m${String(error)}\x1b[0m`);
     }
   }
 
   public write(data: Uint8Array) {
+    this.lastOutputAt = Date.now();
     this.terminal.write(data);
   }
 
@@ -81,8 +89,24 @@ export class TerminalSession {
 
   /** Types text as if it were pasted, so shells and agents take it as one block. */
   public paste(text: string) {
-    if (this.started) this.terminal.paste(text);
-    else this.pendingPastes.push(text);
+    this.pendingPastes.push(text);
+    this.pasteTimer ??= setInterval(() => this.flushPastes(), PASTE_POLL_MILLISECONDS);
+    this.flushPastes();
+  }
+
+  /**
+   * Pastes once the program started and its output paused, so an agent that
+   * is still booting does not lose the text.
+   */
+  private flushPastes() {
+    if (!this.started) return;
+    const now = Date.now();
+    const settled = this.lastOutputAt > 0 && now - this.lastOutputAt >= SETTLED_MILLISECONDS;
+    if (!settled && now - this.startedAt < PASTE_WAIT_LIMIT_MILLISECONDS) return;
+    clearInterval(this.pasteTimer);
+    this.pasteTimer = undefined;
+    this.pendingPastes.forEach((text) => this.terminal.paste(text));
+    this.pendingPastes = [];
   }
 
   public focus() {
@@ -95,6 +119,7 @@ export class TerminalSession {
 
   public dispose() {
     clearTimeout(this.resizeTimer);
+    clearInterval(this.pasteTimer);
     this.disposers.forEach((dispose) => dispose());
     this.terminal.dispose();
   }

@@ -282,3 +282,30 @@ export const CONNECTION_COLORS = [
   '#2f8f8a',
   '#7a7a7a',
 ];
+
+/** The coding agents Dolmen can start in a terminal. */
+export type AgentKind = 'claude' | 'codex' | 'custom';
+
+export const AGENT_LABELS: Record<AgentKind, string> = {
+  claude: 'Claude Code',
+  codex: 'Codex',
+  custom: 'Custom command',
+};
+
+/** What the user is looking at, told to the agent when it starts. */
+export interface AgentContext {
+  connection: string;
+  driver: string;
+  database: string;
+  schema: string;
+  readOnly: boolean;
+}
+
+export interface AgentRequest {
+  id: string;
+  agent: AgentKind;
+  command: string;
+  columns: number;
+  rows: number;
+  context: AgentContext;
+}

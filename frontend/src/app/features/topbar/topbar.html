@@ -52,6 +52,14 @@
   }
   <button
     class="btn ghost icon"
+    (click)="agentStore.launch()"
+    [title]="'Start ' + agentStore.label() + ' in the terminal'"
+    [attr.aria-label]="'Start ' + agentStore.label()"
+  >
+    <dm-icon name="sparkle" [size]="16" />
+  </button>
+  <button
+    class="btn ghost icon"
     (click)="terminalStore.toggle()"
     [class.on]="uiState.terminalOpen()"
     title="Toggle the terminal (Ctrl+`)"

@@ -1,12 +1,13 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { readJson, writeJson } from './storage';
 import { clampFormatWidth } from './sql-format';
+import type { AgentKind } from './models';
 
 const STORAGE_KEY = 'dolmen.ui';
 
 export type Theme = 'system' | 'light' | 'dark';
 /** The sections of the settings page. */
-export type SettingsSection = 'appearance' | 'layout' | 'editor' | 'sync' | 'mcp';
+export type SettingsSection = 'appearance' | 'layout' | 'editor' | 'agent' | 'sync' | 'mcp';
 
 /** Where the scratch files live: under the explorer (bottom right) or in their own left panel. */
 export type ScratchPosition = 'explorer' | 'left';
@@ -26,6 +27,10 @@ interface Persisted {
   formatWidth: number;
   /** Height of the terminal island under the editor, in pixels. */
   terminalHeight: number;
+  /** The coding agent the agent button starts. */
+  agentKind: AgentKind;
+  /** Command line of the custom agent. */
+  agentCommand: string;
 }
 
 function loadPersisted(): Partial<Persisted> {
@@ -34,6 +39,10 @@ function loadPersisted(): Partial<Persisted> {
 
 function isTheme(value: unknown): value is Theme {
   return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function isAgentKind(value: unknown): value is AgentKind {
+  return value === 'claude' || value === 'codex' || value === 'custom';
 }
 
 function isScratchPosition(value: unknown): value is ScratchPosition {
@@ -92,6 +101,10 @@ export class Ui {
   /** The terminal island under the editor; its terminals live on while it is hidden. */
   public readonly terminalOpen = signal(false);
   public readonly terminalHeight = signal(this.saved.terminalHeight ?? 280);
+  public readonly agentKind = signal<AgentKind>(
+    isAgentKind(this.saved.agentKind) ? this.saved.agentKind : 'claude',
+  );
+  public readonly agentCommand = signal(this.saved.agentCommand ?? '');
   public readonly paletteOpen = signal(false);
   /** The settings page covers the workspace while open. */
   public readonly settingsOpen = signal(false);
@@ -122,6 +135,8 @@ export class Ui {
         inlineResults: this.inlineResults(),
         formatWidth: this.formatWidth(),
         terminalHeight: this.terminalHeight(),
+        agentKind: this.agentKind(),
+        agentCommand: this.agentCommand(),
       };
       writeJson(STORAGE_KEY, persisted);
     });

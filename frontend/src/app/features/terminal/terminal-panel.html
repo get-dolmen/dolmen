@@ -12,6 +12,9 @@
         (auxclick)="$event.button === 1 && store.close(tab.id)"
         [title]="tab.exitCode !== undefined ? tab.title + ' (exited)' : tab.title"
       >
+        @if (tab.agent) {
+          <dm-icon class="agent" name="sparkle" [size]="12" />
+        }
         <span class="ellipsis">{{ tab.title }}</span>
         <button
           class="close"
@@ -34,6 +37,22 @@
   </button>
   <span class="spacer"></span>
   <button
+    class="btn sm launch"
+    (click)="agentStore.launch()"
+    [title]="'Start ' + agentStore.label() + ', briefed on the active tab'"
+  >
+    <dm-icon name="sparkle" [size]="13" />
+    {{ agentStore.label() }}
+  </button>
+  <button
+    class="btn ghost icon sm"
+    (click)="uiState.openSettings('agent')"
+    title="Agent settings"
+    aria-label="Agent settings"
+  >
+    <dm-icon name="settings" [size]="14" />
+  </button>
+  <button
     class="btn ghost icon sm"
     (click)="uiState.terminalOpen.set(false)"
     title="Hide the terminal (Ctrl+`)"
@@ -42,6 +61,12 @@
     <dm-icon name="chevron" [size]="14" />
   </button>
 </header>
+@if (store.active()?.withoutDatabases) {
+  <div class="banner" role="status">
+    Dolmen's MCP server was off when this agent started: it cannot see your databases.
+    <button class="btn sm" (click)="uiState.openSettings('mcp')">Turn it on</button>
+  </div>
+}
 <div class="views">
   @for (tab of store.tabs(); track tab.id) {
     <dm-terminal-view

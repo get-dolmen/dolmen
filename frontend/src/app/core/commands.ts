@@ -7,6 +7,7 @@ import { RunStore } from './run.store';
 import { SchemaStore } from './schema.store';
 import { TabStore } from './tab.store';
 import { TerminalStore } from './terminal.store';
+import { AgentStore } from './agent.store';
 import { TableBridge } from './table-bridge';
 import { TxStore } from './tx.store';
 import { ScratchStore } from './scratch.store';
@@ -45,6 +46,7 @@ export class Commands {
   private dialog = inject(Dialog);
   private uiState = inject(Ui);
   private terminalStore = inject(TerminalStore);
+  private agentStore = inject(AgentStore);
   private tableBridge = inject(TableBridge);
   private transactionStore = inject(TxStore);
   private scratchStore = inject(ScratchStore);
@@ -88,6 +90,11 @@ export class Commands {
         run: () => this.terminalStore.toggle(),
       },
       { id: 'new-terminal', label: 'New terminal', run: () => this.terminalStore.newShell() },
+      {
+        id: 'agent-launch',
+        label: `Start ${this.agentStore.label()} in the terminal`,
+        run: () => void this.agentStore.launch(),
+      },
       { id: 'new-connection', label: 'New connection…', run: () => this.newConnection() },
       {
         id: 'import-scratch',

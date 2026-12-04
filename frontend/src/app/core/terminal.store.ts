@@ -10,6 +10,10 @@ export interface TerminalTab {
   exitCode?: number;
   /** Starts the process at the size of the view; a login shell when unset. */
   start?: (columns: number, rows: number) => Promise<unknown>;
+  /** Set for a coding agent. */
+  agent?: boolean;
+  /** An agent started while the MCP server was off cannot see the databases. */
+  withoutDatabases?: boolean;
 }
 
 /** The terminals of the session: which exist, which one shows. */
@@ -97,7 +101,7 @@ export class TerminalStore {
     else this.focusRequest.update((count) => count + 1);
   }
 
-  protected add(tab: TerminalTab) {
+  public add(tab: TerminalTab) {
     this.tabs.update((tabs) => [...tabs, tab]);
     this.uiState.terminalOpen.set(true);
     this.activate(tab.id);

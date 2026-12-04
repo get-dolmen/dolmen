@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { AgentStore } from '../../core/agent.store';
 import { TerminalStore } from '../../core/terminal.store';
 import { MOD, Ui } from '../../core/ui';
 import { Icon } from '../../shared/icon';
@@ -14,5 +15,6 @@ import { TerminalView } from './terminal-view';
 export class TerminalPanel {
   public readonly store = inject(TerminalStore);
   public readonly uiState = inject(Ui);
+  public readonly agentStore = inject(AgentStore);
   public readonly modifierKey = MOD;
 }

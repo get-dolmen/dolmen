@@ -81,3 +81,26 @@ header {
   position: absolute;
   inset: 0;
 }
+.agent {
+  color: var(--accent);
+}
+.launch {
+  margin-right: 2px;
+}
+.launch dm-icon {
+  color: var(--accent);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  flex: none;
+}
+.banner .btn {
+  margin-left: auto;
+}

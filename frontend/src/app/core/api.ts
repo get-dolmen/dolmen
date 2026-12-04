@@ -25,6 +25,8 @@ import type {
   SyncStatus,
   McpConfig,
   McpStatus,
+  AgentKind,
+  AgentRequest,
 } from './models';
 
 /** Thin typed wrapper over the generated Wails bindings. */
@@ -179,6 +181,8 @@ export class Api {
   public resizeTerminal = (id: string, columns: number, rows: number) =>
     App.ResizeTerminal(id, columns, rows);
   public closeTerminal = (id: string) => App.CloseTerminal(id);
+  public launchAgent = (request: AgentRequest) => App.LaunchAgent(request as any);
+  public detectAgents = () => App.DetectAgents() as unknown as Promise<AgentKind[]>;
 
   public syncStatus = () => App.SyncStatus() as unknown as Promise<SyncStatus>;
   public saveSyncConfig = (config: SyncConfig) =>

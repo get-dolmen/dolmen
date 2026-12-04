@@ -13,7 +13,9 @@ A desktop SQL client for **PostgreSQL, MySQL, Oracle and SQLite**, built with Go
 - **Results:** virtualised grid (AG Grid), 1,000-row pages with _Fetch more_, NULLs shown distinctly, copy as TSV, CSV, JSON or Markdown (⌘C), and export to CSV/JSON. Exports stream every remaining row.
 - **Schema-aware autocomplete** in Monaco: tables, schemas and columns, resolving aliases (`o.` → columns of `orders o`).
 - **Query history** per connection, searchable.
-- **Appearance:** light, dark or system theme; the scratch files sit under the explorer (bottom right) or in a dedicated, resizable left panel. Both choices live in _Settings_ (⌘,) and are remembered per machine.
+- **Appearance:** an island layout in graphite and moss, light, dark or following the system; the scratch files sit under the explorer (bottom right) or in their own island on the left. Both choices live in _Settings_ (⌘,) and are remembered per machine.
+- **Terminal:** an island under the editor (``Ctrl+` ``) runs your login shell, one tab per terminal; terminals keep running while it is hidden.
+- **Coding agents:** the sparkle button starts Claude Code, Codex or any command in the terminal, wired to Dolmen's MCP server when it is on and briefed on the active tab's connection, database and schema. _Send to the Agent_ (editor context menu) pastes the selection or the statement under the cursor into it. See [Agents](#agents).
 - **Git sync (optional):** keep saved connections, their folders and every scratch file in a small git repository and exchange it with a remote. Each sync merges both sides by item (newest edit wins), propagates deletions, and pushes after pulling when the remote moved. Turning on the master password encrypts the bundle with AES-256-GCM (key derived with PBKDF2); without it, the repository holds connection passwords in plain text.
 - **MCP server (optional):** expose saved connections to Model Context Protocol clients over a local HTTP endpoint. Read and write access are separate, database and schema allow-lists narrow what clients can touch, and every request needs a generated bearer token. Tools cover connection/schema metadata, table descriptions and DDL, read-only SQL and (when allowed) writes.
 - **Updates in place:** the version button in the status bar checks GitHub for a newer release and installs it without leaving the app: the build for the platform is downloaded, checked against the release's `SHA256SUMS.txt`, and swapped in over the running app, which then restarts itself. On Windows the downloaded NSIS installer finishes the upgrade, since replacing a per-machine install needs its elevation.
@@ -45,7 +47,20 @@ The macOS build is not signed or notarized. The install script clears the quaran
 | Format SQL                | ⌘⇧F                 | Ctrl+Shift+F     |
 | Next / previous tab       | Ctrl+Tab, ⌘⇧] / ⌘⇧[ | Ctrl+Tab         |
 | Toggle explorer           | ⌘B                  | Ctrl+B           |
+| Toggle terminal           | ``Ctrl+` ``         | ``Ctrl+` ``      |
 | Settings                  | ⌘,                  | Ctrl+,           |
+
+## Agents
+
+The sparkle button (top bar or terminal) starts a coding agent in a new terminal tab. Pick it in _Settings › Agent_: **Claude Code**, **Codex**, or a **custom command** (run through your login shell).
+
+Agents start in Dolmen's own workspace (the `agent` folder of Dolmen's settings directory), whose `AGENTS.md` (imported by `CLAUDE.md`) describes Dolmen's MCP tools, asks for care with writes, and names the connection, database and schema of the active tab. When the [MCP server](#mcp-server) is listening, each agent is wired to it:
+
+- **Claude Code** gets `--mcp-config` pointing to an owner-only file in that workspace, so the token stays off the command line, and the read-only tools are pre-approved; `write_query` still asks.
+- **Codex** gets the server URL through `-c mcp_servers.dolmen.url=…` and reads its token from `DOLMEN_MCP_TOKEN`.
+- **Every agent**, custom ones included, receives `DOLMEN_MCP_URL`, `DOLMEN_MCP_TOKEN` and `DOLMEN_MCP_CONFIG` (a ready `mcpServers` file).
+
+With the server off, the agent still starts, is told it cannot reach the databases, and the terminal offers to turn the server on.
 
 ## MCP server
 

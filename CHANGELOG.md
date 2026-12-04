@@ -3,6 +3,29 @@
 Notable changes to Dolmen. Versions follow [semantic versioning](https://semver.org); each
 release is published on the [GitHub releases page](https://github.com/get-dolmen/dolmen/releases).
 
+## [Unreleased]
+
+### Added
+
+- **Terminal**: an island under the editor runs your login shell, with a tab per terminal. Toggle
+  it with ``Ctrl+` `` (or the top bar button); its terminals keep running while it is hidden.
+- **Coding agents in the terminal**: the sparkle button starts Claude Code, Codex or a command of
+  your choice, wired to Dolmen's MCP server when it listens (Claude Code may read without asking;
+  writes always ask) and briefed on the connection, database and schema of the active tab.
+  _Send to the Agent_, in the editor's context menu, pastes the selection or the statement under
+  the cursor into it.
+- **Settings › Agent** picks the agent, shows which ones are installed and whether agents can
+  reach your databases.
+
+### Changed
+
+- **Refreshed interface**: a graphite and moss palette, and an island layout where the explorer,
+  the editor, the scratches and the terminal float as rounded cards on the window. Tabs are pills
+  underlined with their connection's colour.
+- **New logo**, and a welcome screen when no tab is open.
+- **Settings** open as a page over the workspace, with iconned sections, cards of switches and
+  picture choices. Esc or ⌘, closes them.
+
 ## [0.6.0] - 2026-11-23
 
 ### Added

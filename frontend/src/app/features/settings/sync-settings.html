@@ -1,85 +1,99 @@
-<div class="form">
-  <label class="check">
-    <input type="checkbox" name="syncEnabled" [(ngModel)]="form.enabled" />
-    <span>
-      <b>Sync connections and scratch files through Git</b>
-      <small class="muted"
-        >Dolmen keeps a small repository in <span class="mono">{{ status()?.dir || '…' }}</span> and
-        exchanges it with this remote.</small
-      >
-    </span>
-  </label>
-
-  <label class="stack"
-    >Remote
-    <input
-      class="input mono"
-      name="remote"
-      [(ngModel)]="form.remote"
-      placeholder="git@github.com:you/dolmen-sync.git — or a bare local repository (file://…)"
-      spellcheck="false"
-    />
-  </label>
-  <div class="two-col">
-    <label class="stack"
-      >Branch
+<section>
+  <h4 class="card-title">Repository</h4>
+  <div class="card">
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">Sync connections and scratch files</span>
+        <span class="row-hint"
+          >Dolmen keeps a small Git repository in
+          <span class="mono">{{ status()?.dir || '…' }}</span> and exchanges it with the
+          remote.</span
+        >
+      </span>
+      <input type="checkbox" class="switch" name="syncEnabled" [(ngModel)]="form.enabled" />
+    </label>
+    <div class="row stacked">
+      <label class="row-label" for="sync-remote">Remote</label>
       <input
+        id="sync-remote"
         class="input mono"
+        name="remote"
+        [(ngModel)]="form.remote"
+        placeholder="git@github.com:you/dolmen-sync.git, or a bare local repository (file://…)"
+        spellcheck="false"
+      />
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <label class="row-label" for="sync-branch">Branch</label>
+      </span>
+      <input
+        id="sync-branch"
+        class="input mono short"
         name="branch"
         [(ngModel)]="form.branch"
         placeholder="main"
         spellcheck="false"
       />
-    </label>
-    <label class="check inline">
-      <input type="checkbox" name="encrypted" [(ngModel)]="form.encrypted" />
-      <span>
-        <b>Encrypt with a master password</b>
-        <small class="muted">AES-256-GCM, key derived with PBKDF2</small>
-      </span>
-    </label>
+    </div>
   </div>
+</section>
 
-  @if (form.encrypted) {
-    <label class="stack"
-      >Master password
-      <input
-        class="input"
-        name="password"
-        type="password"
-        [ngModel]="password()"
-        (ngModelChange)="password.set($event)"
-        placeholder="Kept in memory for this session"
-        autocomplete="off"
-      />
+<section>
+  <h4 class="card-title">Encryption</h4>
+  <div class="card">
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">Encrypt with a master password</span>
+        <span class="row-hint">AES-256-GCM, with a key derived by PBKDF2.</span>
+      </span>
+      <input type="checkbox" class="switch" name="encrypted" [(ngModel)]="form.encrypted" />
     </label>
-    <p class="note">
-      The password is never written to disk; use the same one on every machine. Encryption applies
-      to new commits, so earlier commits of the repository may still contain plain text.
-    </p>
-  } @else {
-    <p class="note warn">
-      Without a master password, the Git repository contains connection passwords in plain text.
-    </p>
-  }
+    @if (form.encrypted) {
+      <div class="row stacked">
+        <label class="row-label" for="sync-password">Master password</label>
+        <input
+          id="sync-password"
+          class="input"
+          name="password"
+          type="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          placeholder="Kept in memory for this session"
+          autocomplete="off"
+        />
+        <span class="row-hint"
+          >Never written to disk: use the same one on every machine. Encryption applies to new
+          commits, so earlier commits of the repository may still hold plain text.</span
+        >
+      </div>
+    } @else {
+      <div class="row">
+        <p class="notice warn">
+          Without a master password, the repository holds connection passwords in plain text.
+        </p>
+      </div>
+    }
+  </div>
+</section>
 
-  @if (status(); as syncStatus) {
-    @if (!syncStatus.gitAvailable) {
-      <p class="note warn">Git is not installed or not on PATH. Install git to sync.</p>
-    }
-    @if (syncStatus.lastError) {
-      <p class="note err mono">{{ syncStatus.lastError }}</p>
-    }
-    @if (syncStatus.lastSyncAt) {
-      <p class="note ok">
-        Last sync {{ relativeTime(syncStatus.lastSyncAt) }}
-        @if (syncStatus.lastCommit) {
-          · commit <span class="mono">{{ syncStatus.lastCommit }}</span>
-        }
-      </p>
-    }
+@if (status(); as syncStatus) {
+  @if (!syncStatus.gitAvailable) {
+    <p class="notice warn">Git is not installed or not on PATH. Install git to sync.</p>
   }
-</div>
+  @if (syncStatus.lastError) {
+    <p class="notice err mono">{{ syncStatus.lastError }}</p>
+  }
+  @if (syncStatus.lastSyncAt) {
+    <p class="notice ok">
+      Last sync {{ relativeTime(syncStatus.lastSyncAt) }}
+      @if (syncStatus.lastCommit) {
+        · commit <span class="mono">{{ syncStatus.lastCommit }}</span>
+      }
+    </p>
+  }
+}
+
 <div class="actions">
   <button type="button" class="btn" (click)="save()" [disabled]="busy() !== null">Save</button>
   <button

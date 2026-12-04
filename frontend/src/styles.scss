@@ -8,56 +8,71 @@
   --fs-sm: 12px;
   --fs-xs: 11px;
 
-  --bg: #f6f5f2; /* app background (stone) */
-  --bg-panel: #ffffff; /* editor, grid */
+  /*
+   * "Graphite and moss": the window is a quiet graphite backdrop and every
+   * working area (explorer, editor, results, terminal) floats on it as an
+   * island. Moss stays the one accent, for focus and primary actions.
+   */
+  --bg-window: #e7e8ea; /* backdrop the islands sit on */
+  --bg: #f5f6f7; /* bars and headers inside an island */
+  --bg-panel: #ffffff; /* editor, grid, island bodies */
   --bg-raised: #ffffff; /* menus, dialogs */
-  --bg-sunken: #eceae5; /* bars, inputs */
-  --bg-hover: rgba(40, 36, 28, 0.06);
-  --bg-active: rgba(40, 36, 28, 0.1);
-  --border: #dedbd3;
-  --border-strong: #c9c5bb;
-  --text: #24221e;
-  --text-muted: #6d695f;
-  --text-faint: #9b968a;
-  --accent: #4f7a4a; /* moss */
-  --accent-hover: #426b3e;
-  --accent-soft: rgba(79, 122, 74, 0.13);
+  --bg-sunken: #eceef0; /* inputs, wells */
+  --bg-hover: rgba(22, 26, 32, 0.05);
+  --bg-active: rgba(22, 26, 32, 0.09);
+  --border: #d9dce1;
+  --border-strong: #bcc1c9;
+  --text: #22262c;
+  --text-muted: #5a616c;
+  --text-faint: #8b919b;
+  --accent: #467a55; /* moss */
+  --accent-hover: #3a6747;
+  --accent-soft: rgba(70, 122, 85, 0.12);
   --accent-text: #ffffff;
-  --danger: #b4432f;
-  --danger-soft: rgba(180, 67, 47, 0.1);
-  --warn: #a8761b;
-  --warn-soft: rgba(168, 118, 27, 0.13);
-  --null: #a39e92;
-  --focus: 0 0 0 2px rgba(79, 122, 74, 0.45);
-  --shadow: 0 10px 30px rgba(30, 26, 20, 0.16), 0 2px 6px rgba(30, 26, 20, 0.08);
+  --danger: #b4392f;
+  --danger-soft: rgba(180, 57, 47, 0.1);
+  --warn: #9a6a12;
+  --warn-soft: rgba(154, 106, 18, 0.13);
+  --null: #9aa0a8;
+  --focus: 0 0 0 2px rgba(70, 122, 85, 0.45);
+  --shadow: 0 12px 36px rgba(14, 17, 22, 0.16), 0 2px 6px rgba(14, 17, 22, 0.08);
+  --shadow-island: 0 1px 2px rgba(14, 17, 22, 0.05);
+  --terminal-bg: #fbfbfc;
   --radius: 6px;
   --radius-sm: 4px;
+  --radius-lg: 10px;
+  /* Room between two islands, and between an island and the window edge. */
+  --island-gap: 6px;
+  --duration-fast: 120ms;
 }
 
 @mixin dark-tokens {
   color-scheme: dark;
-  --bg: #1b1a18;
-  --bg-panel: #22211e;
-  --bg-raised: #2a2925;
-  --bg-sunken: #171614;
-  --bg-hover: rgba(255, 250, 240, 0.06);
-  --bg-active: rgba(255, 250, 240, 0.1);
-  --border: #34322d;
-  --border-strong: #46433c;
-  --text: #e9e6df;
-  --text-muted: #a29d91;
-  --text-faint: #75706a;
-  --accent: #8fb886;
-  --accent-hover: #a2c79a;
-  --accent-soft: rgba(143, 184, 134, 0.15);
-  --accent-text: #15200f;
-  --danger: #e2826e;
-  --danger-soft: rgba(226, 130, 110, 0.13);
-  --warn: #d9a84e;
-  --warn-soft: rgba(217, 168, 78, 0.14);
-  --null: #6f6a62;
-  --focus: 0 0 0 2px rgba(143, 184, 134, 0.5);
-  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --bg-window: #0c0d10;
+  --bg: #16181c;
+  --bg-panel: #1b1e23;
+  --bg-raised: #23262c;
+  --bg-sunken: #121417;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.09);
+  --border: #2a2e35;
+  --border-strong: #3b4049;
+  --text: #dadde2;
+  --text-muted: #8f95a0;
+  --text-faint: #646b76;
+  --accent: #86c096;
+  --accent-hover: #a0d0ad;
+  --accent-soft: rgba(134, 192, 150, 0.14);
+  --accent-text: #0f1d13;
+  --danger: #ef7f72;
+  --danger-soft: rgba(239, 127, 114, 0.13);
+  --warn: #e0ad55;
+  --warn-soft: rgba(224, 173, 85, 0.14);
+  --null: #5f6670;
+  --focus: 0 0 0 2px rgba(134, 192, 150, 0.5);
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --terminal-bg: #141619;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,7 +98,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-window);
   color: var(--text);
   font: var(--fs) / 1.4 var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -311,7 +326,7 @@ textarea,
 
 /* CDK dialog (layout comes from @angular/cdk/overlay-prebuilt.css) */
 .cdk-overlay-dark-backdrop {
-  background: rgba(20, 18, 14, 0.42);
+  background: rgba(8, 10, 13, 0.42);
 }
 .cdk-dialog-container {
   outline: none;
@@ -324,7 +339,7 @@ textarea,
   max-height: 86vh;
   background: var(--bg-raised);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   overflow: hidden;
   header {

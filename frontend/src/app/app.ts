@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { Commands } from './core/commands';
+import { installContextMenuGuard } from './core/context-menu-guard';
 import { ConnectionStore } from './core/connection.store';
 import { Hotkeys } from './core/hotkeys';
 import { TabStore } from './core/tab.store';
@@ -64,6 +65,7 @@ export class App {
 
   public constructor() {
     inject(Hotkeys).install();
+    installContextMenuGuard();
     void this.initialize();
   }
 

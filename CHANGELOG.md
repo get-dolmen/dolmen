@@ -3,7 +3,7 @@
 Notable changes to Dolmen. Versions follow [semantic versioning](https://semver.org); each
 release is published on the [GitHub releases page](https://github.com/get-dolmen/dolmen/releases).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-04
 
 ### Added
 
@@ -19,9 +19,14 @@ release is published on the [GitHub releases page](https://github.com/get-dolmen
   terminal (copy, paste, select all, clear, close).
 - **Settings › Agent** picks the agent, shows which ones are installed and whether agents can
   reach your databases.
+- **Windows title bar**: the window is frameless and the top bar is its title bar, with minimise,
+  maximise and close buttons in the Windows 11 style that Windows treats as its own (Snap Layouts
+  on maximise). Double-click the top bar to maximise.
 
 ### Fixed
 
+- **Windows updates** install in place and silently, into the folder Dolmen runs from, instead of
+  opening the setup wizard reset to Program Files; Dolmen restarts afterwards, not elevated.
 - Right-clicking where Dolmen has no menu of its own no longer shows the webview's menu (Reload,
   Inspect Element); it stays only in text fields and on selected text.
 

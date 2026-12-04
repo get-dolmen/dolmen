@@ -1,0 +1,119 @@
+/* Forms of the Git sync and MCP sections. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.stack.width input {
+  width: 120px;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text);
+  cursor: pointer;
+}
+.check input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+.check span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.check.inline {
+  align-items: flex-start;
+  padding-bottom: 2px;
+}
+.note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  line-height: 1.4;
+  user-select: text;
+}
+.note.warn {
+  color: var(--warn);
+}
+.note.err {
+  color: var(--danger);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 90px;
+  overflow: auto;
+}
+.note.ok {
+  color: var(--accent);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.two-col.even {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.mcp-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.permissions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.permissions > .label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.token-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.token-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.snippet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.snippet pre {
+  margin: 0;
+  padding: 8px;
+  max-height: 150px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  user-select: text;
+}

@@ -31,6 +31,13 @@ export class Hotkeys {
         : this.uiState.openPalette(event.shiftKey ? '>' : '');
     } else if (this.uiState.paletteOpen() || document.querySelector('.cdk-overlay-pane')) {
       return; // let the palette or a dialog handle its own keys
+    } else if (this.uiState.settingsOpen()) {
+      // The settings page covers the workspace: only its own shortcuts apply.
+      if (key === 'escape' || (modifierPressed && !event.shiftKey && key === ',')) {
+        this.uiState.settingsOpen.set(false);
+      } else {
+        return;
+      }
     } else if (modifierPressed && key === 'enter') {
       event.shiftKey ? this.commandService.runAll() : this.commandService.run();
     } else if (modifierPressed && !event.shiftKey && key === 't') {

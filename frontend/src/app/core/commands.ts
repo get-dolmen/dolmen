@@ -10,7 +10,7 @@ import { TableBridge } from './table-bridge';
 import { TxStore } from './tx.store';
 import { ScratchStore } from './scratch.store';
 import { Toasts } from './toast';
-import { Ui, MOD } from './ui';
+import { Ui, MOD, type SettingsSection } from './ui';
 import { Confirm } from '../shared/confirm';
 import { Prompt } from '../shared/prompt';
 import {
@@ -23,7 +23,6 @@ import {
 import type { ConnectionView, DbTable } from './models';
 import { Clipboard } from '@wailsio/runtime';
 import { ConnectionDialog } from '../features/connections/connection-dialog';
-import { SettingsDialog } from '../features/settings/settings-dialog';
 
 export interface Command {
   id: string;
@@ -346,8 +345,8 @@ export class Commands {
     }
   }
 
-  public openSettings() {
-    this.dialog.open(SettingsDialog, { width: 'auto', maxWidth: '94vw' });
+  public openSettings(section?: SettingsSection) {
+    this.uiState.openSettings(section);
   }
 
   private openConnectionDialog(connection?: ConnectionView) {

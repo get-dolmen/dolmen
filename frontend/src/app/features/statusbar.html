@@ -37,7 +37,7 @@
 @if (syncStore.configured()) {
   <button
     class="sync"
-    (click)="commandService.openSettings()"
+    (click)="commandService.openSettings('sync')"
     [class.err]="!!syncStore.status()?.lastError"
     [title]="
       syncStore.status()?.lastError ||

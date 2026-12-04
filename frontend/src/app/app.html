@@ -73,6 +73,9 @@
   }
 </div>
 <dm-statusbar />
+@if (uiState.settingsOpen()) {
+  <dm-settings-page />
+}
 @if (uiState.paletteOpen()) {
   <dm-palette />
 }

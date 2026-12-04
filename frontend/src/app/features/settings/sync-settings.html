@@ -1,0 +1,93 @@
+<div class="form">
+  <label class="check">
+    <input type="checkbox" name="syncEnabled" [(ngModel)]="form.enabled" />
+    <span>
+      <b>Sync connections and scratch files through Git</b>
+      <small class="muted"
+        >Dolmen keeps a small repository in <span class="mono">{{ status()?.dir || '…' }}</span> and
+        exchanges it with this remote.</small
+      >
+    </span>
+  </label>
+
+  <label class="stack"
+    >Remote
+    <input
+      class="input mono"
+      name="remote"
+      [(ngModel)]="form.remote"
+      placeholder="git@github.com:you/dolmen-sync.git — or a bare local repository (file://…)"
+      spellcheck="false"
+    />
+  </label>
+  <div class="two-col">
+    <label class="stack"
+      >Branch
+      <input
+        class="input mono"
+        name="branch"
+        [(ngModel)]="form.branch"
+        placeholder="main"
+        spellcheck="false"
+      />
+    </label>
+    <label class="check inline">
+      <input type="checkbox" name="encrypted" [(ngModel)]="form.encrypted" />
+      <span>
+        <b>Encrypt with a master password</b>
+        <small class="muted">AES-256-GCM, key derived with PBKDF2</small>
+      </span>
+    </label>
+  </div>
+
+  @if (form.encrypted) {
+    <label class="stack"
+      >Master password
+      <input
+        class="input"
+        name="password"
+        type="password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        placeholder="Kept in memory for this session"
+        autocomplete="off"
+      />
+    </label>
+    <p class="note">
+      The password is never written to disk; use the same one on every machine. Encryption applies
+      to new commits, so earlier commits of the repository may still contain plain text.
+    </p>
+  } @else {
+    <p class="note warn">
+      Without a master password, the Git repository contains connection passwords in plain text.
+    </p>
+  }
+
+  @if (status(); as syncStatus) {
+    @if (!syncStatus.gitAvailable) {
+      <p class="note warn">Git is not installed or not on PATH. Install git to sync.</p>
+    }
+    @if (syncStatus.lastError) {
+      <p class="note err mono">{{ syncStatus.lastError }}</p>
+    }
+    @if (syncStatus.lastSyncAt) {
+      <p class="note ok">
+        Last sync {{ relativeTime(syncStatus.lastSyncAt) }}
+        @if (syncStatus.lastCommit) {
+          · commit <span class="mono">{{ syncStatus.lastCommit }}</span>
+        }
+      </p>
+    }
+  }
+</div>
+<div class="actions">
+  <button type="button" class="btn" (click)="save()" [disabled]="busy() !== null">Save</button>
+  <button
+    type="button"
+    class="btn primary"
+    (click)="sync()"
+    [disabled]="busy() !== null || !form.enabled || status()?.gitAvailable === false"
+  >
+    {{ busy() === 'sync' ? 'Syncing…' : 'Sync now' }}
+  </button>
+</div>

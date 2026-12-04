@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 26px;
+  height: var(--statusbar-height);
   padding: 0 calc(var(--island-gap) + 8px);
   background: transparent;
   font-size: var(--fs-xs);

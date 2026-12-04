@@ -43,7 +43,14 @@
   --radius-lg: 10px;
   /* Room between two islands, and between an island and the window edge. */
   --island-gap: 6px;
+  --topbar-height: 44px;
+  --statusbar-height: 26px;
   --duration-fast: 120ms;
+}
+
+/* Room for the traffic lights: the top bar is taller on macOS. */
+:root.mac {
+  --topbar-height: 52px;
 }
 
 @mixin dark-tokens {

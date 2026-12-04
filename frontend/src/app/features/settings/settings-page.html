@@ -1,0 +1,60 @@
+<div class="page" role="dialog" aria-modal="true" aria-label="Settings">
+  <nav aria-label="Settings sections">
+    <h1>Settings</h1>
+    @for (group of groups; track group.label) {
+      <div class="group">
+        <span class="group-label">{{ group.label }}</span>
+        @for (entry of group.sections; track entry.id) {
+          <button
+            type="button"
+            [attr.aria-current]="entry.id === section().id ? 'page' : null"
+            (click)="uiState.settingsSection.set(entry.id)"
+          >
+            <dm-icon [name]="entry.icon" [size]="16" />
+            {{ entry.label }}
+          </button>
+        }
+      </div>
+    }
+    <button type="button" class="leave" (click)="close()">
+      Close <span class="kbd">Esc</span>
+    </button>
+  </nav>
+
+  <main>
+    <div class="column">
+      <header>
+        <div>
+          <h2>{{ section().label }}</h2>
+          <p>{{ section().description }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn ghost icon"
+          (click)="close()"
+          [title]="'Close (Esc or ' + modifierKey + ',)'"
+          aria-label="Close the settings"
+        >
+          <dm-icon name="close" [size]="16" />
+        </button>
+      </header>
+      @switch (section().id) {
+        @case ('appearance') {
+          <dm-appearance-settings />
+        }
+        @case ('layout') {
+          <dm-layout-settings />
+        }
+        @case ('editor') {
+          <dm-editor-settings />
+        }
+        @case ('sync') {
+          <dm-sync-settings />
+        }
+        @case ('mcp') {
+          <dm-mcp-settings />
+        }
+      }
+    </div>
+  </main>
+</div>

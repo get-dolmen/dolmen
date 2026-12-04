@@ -5,6 +5,9 @@ import { clampFormatWidth } from './sql-format';
 const STORAGE_KEY = 'dolmen.ui';
 
 export type Theme = 'system' | 'light' | 'dark';
+/** The sections of the settings page. */
+export type SettingsSection = 'appearance' | 'layout' | 'editor' | 'sync' | 'mcp';
+
 /** Where the scratch files live: under the explorer (bottom right) or in their own left panel. */
 export type ScratchPosition = 'explorer' | 'left';
 
@@ -56,6 +59,8 @@ export function isDarkTheme(): boolean {
 }
 
 export const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+// Platform-specific tokens (the macOS top bar is taller) hang off the root element.
+document.documentElement.classList.toggle('mac', isMac);
 /** On Windows the window is frameless and the top bar carries the caption buttons. */
 export const isWindows = /Win/.test(navigator.platform || navigator.userAgent);
 /** Label for the platform's primary modifier. */
@@ -83,6 +88,10 @@ export class Ui {
   /** How long a parenthesised list may get before the formatter splits it. */
   public readonly formatWidth = signal(clampFormatWidth(this.saved.formatWidth));
   public readonly paletteOpen = signal(false);
+  /** The settings page covers the workspace while open. */
+  public readonly settingsOpen = signal(false);
+  /** The section the settings page shows; kept between openings. */
+  public readonly settingsSection = signal<SettingsSection>('appearance');
   public readonly paletteQuery = signal('');
   /** Bumped to ask the sidebar to reveal a table. */
   public readonly reveal = signal<{
@@ -110,6 +119,13 @@ export class Ui {
       };
       writeJson(STORAGE_KEY, persisted);
     });
+  }
+
+  /** Opens the settings page, on a given section or the one shown last. */
+  public openSettings(section?: SettingsSection) {
+    if (section) this.settingsSection.set(section);
+    this.paletteOpen.set(false);
+    this.settingsOpen.set(true);
   }
 
   public openPalette(query = '') {

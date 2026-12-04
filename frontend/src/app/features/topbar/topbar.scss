@@ -4,7 +4,7 @@
   grid-template-columns: minmax(max-content, 1fr) minmax(180px, 440px) minmax(max-content, 1fr);
   align-items: center;
   gap: 12px;
-  height: 44px;
+  height: var(--topbar-height);
   padding: 0 calc(var(--island-gap) + 4px);
   background: transparent;
   --wails-draggable: drag;
@@ -12,9 +12,6 @@
 }
 
 /* Room for the macOS traffic lights, inside the left column so the centre stays centred. */
-:host(.mac) {
-  height: 52px;
-}
 :host(.mac) .left {
   padding-left: 80px;
 }

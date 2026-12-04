@@ -1,0 +1,154 @@
+/* An island over the workspace, between the top bar and the status bar. */
+:host {
+  position: fixed;
+  inset: var(--topbar-height) var(--island-gap) var(--statusbar-height);
+  z-index: 100;
+  display: flex;
+  animation: appear var(--duration-fast) ease-out;
+}
+
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 12px 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+h1 {
+  margin: 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.group-label {
+  margin: 0 8px 4px;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+nav button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+nav button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 500;
+}
+
+nav button[aria-current='page'] dm-icon {
+  color: var(--accent);
+}
+
+.leave {
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+main {
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* Reading width for forms. */
+.column {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+header p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* On a narrow window, the sections become a row of tabs. */
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  h1,
+  .group-label,
+  .leave {
+    display: none;
+  }
+  .group {
+    flex-direction: row;
+  }
+  nav button {
+    flex: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

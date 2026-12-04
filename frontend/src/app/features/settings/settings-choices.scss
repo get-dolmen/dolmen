@@ -1,0 +1,146 @@
+/* Picture tiles for choices that are easier to see than to describe. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.choices.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 8px 10px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast),
+    background var(--duration-fast);
+}
+.choice:hover {
+  border-color: var(--border-strong);
+}
+.choice.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.name {
+  margin-top: 4px;
+  font-weight: 600;
+}
+.hint {
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  line-height: 1.3;
+}
+
+/* Theme previews: a backdrop with two islands, painted in the theme's own colours. */
+.preview {
+  display: flex;
+  gap: 4px;
+  height: 64px;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #e7e8ea;
+}
+.preview .island {
+  border: 1px solid #d9dce1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+.preview .island.side {
+  flex: 0 0 28%;
+}
+.preview .island.main {
+  flex: 1;
+  background: linear-gradient(#f5f6f7 0 10px, #ffffff 10px);
+}
+.preview[data-preview='dark'] {
+  background: #0c0d10;
+}
+.preview[data-preview='dark'] .island {
+  border-color: #2a2e35;
+  background: #1b1e23;
+}
+.preview[data-preview='dark'] .island.main {
+  background: linear-gradient(#16181c 0 10px, #1b1e23 10px);
+}
+.stack {
+  display: grid;
+}
+.stack > .preview {
+  grid-area: 1 / 1;
+}
+.stack > .half {
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+}
+
+/* Layout previews, drawn with the current theme. */
+.preview.dock {
+  background: var(--bg-window);
+}
+.preview.dock .work {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.preview.dock .work.col {
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+}
+.block {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+}
+.block.fill {
+  flex: 1;
+}
+.block.side {
+  flex: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3px;
+}
+.block.hot,
+.hot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.block .hot {
+  height: 40%;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+.code {
+  flex: 0 0 4px;
+  margin: 2px 30% 2px 0;
+  border-radius: 1px;
+  background: var(--border);
+}
+.results {
+  flex: 0 0 40%;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+.inline {
+  flex: 1;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}

@@ -13,6 +13,7 @@ import { SchemaSidebar } from './features/schema/schema-sidebar';
 import { Statusbar } from './features/statusbar';
 import { TabBar } from './features/tabs/tab-bar';
 import { TableData } from './features/table-data/table-data';
+import { SettingsPage } from './features/settings/settings-page';
 import { Topbar } from './features/topbar/topbar';
 import { Logo } from './shared/logo';
 
@@ -33,6 +34,7 @@ const ISLAND_EDGE = 9;
     TableData,
     SchemaDiagram,
     Logo,
+    SettingsPage,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

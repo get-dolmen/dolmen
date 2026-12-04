@@ -41,3 +41,43 @@
   justify-content: flex-end;
   gap: 8px;
 }
+.input.port {
+  width: 96px;
+}
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inline > .input,
+.inline > .row-text {
+  flex: 1;
+  min-width: 0;
+}
+/* A dot before a running state. */
+.state {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  vertical-align: 1px;
+}
+.state.on {
+  background: var(--accent);
+}
+.state.warn {
+  background: var(--warn);
+}
+.snippet {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 180px;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  user-select: text;
+}

@@ -1,130 +1,146 @@
-<div class="form">
-  <label class="check">
-    <input type="checkbox" name="mcpEnabled" [(ngModel)]="mcpForm.enabled" />
-    <span>
-      <b>Let MCP clients use this computer's connections</b>
-      <small class="muted"
-        >Listens on 127.0.0.1 only; every client must send the access token.</small
-      >
-    </span>
-  </label>
-
-  @if (mcpStatus(); as mcp) {
-    <div class="mcp-grid">
-      <label class="stack"
-        >Port
+<section>
+  <h4 class="card-title">Server</h4>
+  <div class="card">
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">Let MCP clients use this computer's connections</span>
+        <span class="row-hint"
+          >Listens on 127.0.0.1 only; every client must send the access token.</span
+        >
+      </span>
+      <input type="checkbox" class="switch" name="mcpEnabled" [(ngModel)]="mcpForm.enabled" />
+    </label>
+    @if (mcpStatus(); as mcp) {
+      <div class="row">
+        <span class="row-text">
+          <label class="row-label" for="mcp-port">Port</label>
+          <span class="row-hint">
+            @if (mcp.running) {
+              <span class="state on"></span>Listening on <span class="mono">{{ mcp.url }}</span>
+            } @else if (mcp.enabled) {
+              <span class="state warn"></span>Not listening
+            } @else {
+              <span class="state"></span>Stopped
+            }
+          </span>
+        </span>
         <input
-          class="input mono"
+          id="mcp-port"
+          class="input mono port"
           type="number"
           min="1"
           max="65535"
           name="mcpPort"
           [(ngModel)]="mcpForm.port"
         />
-      </label>
-      <div class="permissions">
-        <span class="label">Permissions</span>
-        <label class="check inline">
-          <input type="checkbox" name="mcpRead" [(ngModel)]="mcpForm.read" />
-          <span>
-            <b>Read</b>
-            <small class="muted">Browse schemas and run read-only SQL</small>
-          </span>
-        </label>
-        <label class="check inline">
-          <input
-            type="checkbox"
-            name="mcpWrite"
-            [ngModel]="mcpForm.write"
-            (ngModelChange)="setMcpWrite($event)"
-          />
-          <span>
-            <b>Write</b>
-            <small class="muted">INSERT, UPDATE, DDL… (also turns Read on)</small>
-          </span>
-        </label>
       </div>
-    </div>
+    }
+  </div>
+</section>
 
-    <div class="two-col even">
-      <label class="stack"
-        >Allowed databases
+@if (mcpStatus(); as mcp) {
+  @if (mcp.lastError) {
+    <p class="notice err mono">{{ mcp.lastError }}</p>
+  }
+
+  <section>
+    <h4 class="card-title">Permissions</h4>
+    <div class="card">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Read</span>
+          <span class="row-hint">Browse schemas and run read-only SQL.</span>
+        </span>
+        <input type="checkbox" class="switch" name="mcpRead" [(ngModel)]="mcpForm.read" />
+      </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Write</span>
+          <span class="row-hint">INSERT, UPDATE, DDL… Turning it on also allows reading.</span>
+        </span>
         <input
+          type="checkbox"
+          class="switch"
+          name="mcpWrite"
+          [ngModel]="mcpForm.write"
+          (ngModelChange)="setMcpWrite($event)"
+        />
+      </label>
+      <div class="row stacked">
+        <label class="row-label" for="mcp-databases">Allowed databases</label>
+        <input
+          id="mcp-databases"
           class="input mono"
           name="mcpDatabases"
           [(ngModel)]="mcpForm.databases"
-          placeholder="all — or sales, analytics"
+          placeholder="All, or a list such as sales, analytics"
           spellcheck="false"
         />
-      </label>
-      <label class="stack"
-        >Allowed schemas
+      </div>
+      <div class="row stacked">
+        <label class="row-label" for="mcp-schemas">Allowed schemas</label>
         <input
+          id="mcp-schemas"
           class="input mono"
           name="mcpSchemas"
           [(ngModel)]="mcpForm.schemas"
-          placeholder="all — or public, reporting"
+          placeholder="All, or a list such as public, reporting"
           spellcheck="false"
         />
-      </label>
-    </div>
-    <p class="note">
-      Comma-separated allow-lists; leave a field empty to allow every database or schema. On MySQL a
-      schema is a database.
-    </p>
-
-    <label class="stack"
-      >Access token
-      <div class="token-row">
-        <input class="input mono" name="mcpToken" [value]="mcp.token" readonly />
-        <button
-          type="button"
-          class="btn sm"
-          (click)="copyMcpToken()"
-          [disabled]="mcpBusy() !== null"
+        <span class="row-hint"
+          >Comma-separated; leave a list empty to allow everything. On MySQL a schema is a
+          database.</span
         >
-          Copy
-        </button>
-        <button
-          type="button"
-          class="btn sm"
-          (click)="regenerateMcpToken()"
-          [disabled]="mcpBusy() !== null"
-        >
-          Regenerate
-        </button>
       </div>
-    </label>
-
-    @if (mcp.running) {
-      <p class="note ok">
-        Listening on <span class="mono">{{ mcp.url }}</span>
-      </p>
-    } @else if (mcp.enabled) {
-      <p class="note warn">Not listening.</p>
-    } @else {
-      <p class="note">Stopped.</p>
-    }
-    @if (mcp.lastError) {
-      <p class="note err mono">{{ mcp.lastError }}</p>
-    }
-
-    <div class="snippet">
-      <div class="snippet-head">
-        <span class="label">Client configuration</span>
-        <button
-          type="button"
-          class="btn sm"
-          (click)="copyMcpConfig()"
-          [disabled]="mcpBusy() !== null"
-        >
-          Copy
-        </button>
-      </div>
-      <pre class="mono">{{ mcpSnippet(mcp) }}</pre>
     </div>
-  }
-</div>
+  </section>
+
+  <section>
+    <h4 class="card-title">Clients</h4>
+    <div class="card">
+      <div class="row stacked">
+        <label class="row-label" for="mcp-token">Access token</label>
+        <div class="inline">
+          <input id="mcp-token" class="input mono" name="mcpToken" [value]="mcp.token" readonly />
+          <button
+            type="button"
+            class="btn"
+            (click)="copyMcpToken()"
+            [disabled]="mcpBusy() !== null"
+          >
+            Copy
+          </button>
+          <button
+            type="button"
+            class="btn"
+            (click)="regenerateMcpToken()"
+            [disabled]="mcpBusy() !== null"
+          >
+            Regenerate
+          </button>
+        </div>
+      </div>
+      <div class="row stacked">
+        <div class="inline">
+          <span class="row-text">
+            <span class="row-label">Client configuration</span>
+            <span class="row-hint">An mcpServers entry, ready to paste.</span>
+          </span>
+          <button
+            type="button"
+            class="btn"
+            (click)="copyMcpConfig()"
+            [disabled]="mcpBusy() !== null"
+          >
+            Copy
+          </button>
+        </div>
+        <pre class="snippet mono">{{ mcpSnippet(mcp) }}</pre>
+      </div>
+    </div>
+  </section>
+}
+
 <div class="actions">
   <button type="button" class="btn primary" (click)="saveMcp()" [disabled]="mcpBusy() !== null">
     {{ mcpBusy() === 'save' ? 'Saving…' : 'Save MCP settings' }}

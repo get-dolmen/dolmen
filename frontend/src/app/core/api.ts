@@ -173,6 +173,13 @@ export class Api {
     App.SaveMCPConfig(config as any) as unknown as Promise<McpStatus>;
   public regenerateMcpToken = () => App.RegenerateMCPToken() as unknown as Promise<McpStatus>;
 
+  public openTerminal = (id: string, columns: number, rows: number) =>
+    App.OpenTerminal({ id, columns, rows });
+  public writeTerminal = (id: string, data: string) => App.WriteTerminal(id, data);
+  public resizeTerminal = (id: string, columns: number, rows: number) =>
+    App.ResizeTerminal(id, columns, rows);
+  public closeTerminal = (id: string) => App.CloseTerminal(id);
+
   public syncStatus = () => App.SyncStatus() as unknown as Promise<SyncStatus>;
   public saveSyncConfig = (config: SyncConfig) =>
     App.SaveSyncConfig(config as any) as unknown as Promise<SyncConfig>;

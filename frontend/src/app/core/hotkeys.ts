@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Commands } from './commands';
 import { RunStore } from './run.store';
 import { TabStore } from './tab.store';
+import { TerminalStore } from './terminal.store';
 import { Ui, isMac } from './ui';
 
 /**
@@ -14,6 +15,7 @@ export class Hotkeys {
   private uiState = inject(Ui);
   private tabStore = inject(TabStore);
   private runStore = inject(RunStore);
+  private terminalStore = inject(TerminalStore);
 
   public install() {
     window.addEventListener('keydown', (event) => this.handle(event), true);
@@ -25,7 +27,13 @@ export class Hotkeys {
     const key = event.key.toLowerCase();
     let handled = true;
 
-    if (modifierPressed && !event.altKey && key === 'p') {
+    if (event.ctrlKey && !event.metaKey && !event.altKey && event.code === 'Backquote') {
+      this.terminalStore.toggle();
+    } else if (insideTerminal(event) && !(isMac && event.metaKey)) {
+      // Keys typed in a terminal belong to it (Ctrl+W, Ctrl+P, Esc…); on macOS
+      // the Command shortcuts still reach the application.
+      return;
+    } else if (modifierPressed && !event.altKey && key === 'p') {
       this.uiState.paletteOpen()
         ? this.uiState.paletteOpen.set(false)
         : this.uiState.openPalette(event.shiftKey ? '>' : '');
@@ -71,4 +79,9 @@ export class Hotkeys {
       event.stopPropagation();
     }
   }
+}
+
+/** Whether a key event comes from inside a terminal view. */
+function insideTerminal(event: KeyboardEvent): boolean {
+  return event.target instanceof Element && event.target.closest('dm-terminal-view') !== null;
 }

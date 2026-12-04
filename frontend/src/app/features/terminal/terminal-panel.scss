@@ -1,0 +1,83 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--terminal-bg);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex: none;
+}
+.lead {
+  color: var(--text-faint);
+  margin-right: 4px;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  max-width: 220px;
+  padding: 0 2px 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  flex: none;
+}
+.tab:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.tab.on {
+  border-color: var(--border);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+.tab.exited .ellipsis {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+.tab:not(:hover):not(.on) .close {
+  visibility: hidden;
+}
+.views {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.views > dm-terminal-view {
+  position: absolute;
+  inset: 0;
+}

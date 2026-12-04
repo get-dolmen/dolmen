@@ -11,55 +11,79 @@
       (dblclick)="uiState.scratchWidth.set(260)"
     ></div>
   }
-  <section class="work" [class.ro]="readOnly()">
-    <dm-tab-bar />
-    <!-- SQL tabs share one editor; it stays mounted (hidden) while a data tab is active. -->
-    <div class="sql" #work [hidden]="tabStore.active()?.kind !== 'sql'">
-      <!-- Inline mode shows results inside the editor, so it takes the whole height. -->
-      <dm-sql-editor
-        class="editor"
-        [class.full]="uiState.inlineResults()"
-        [style.flex-basis.%]="uiState.inlineResults() ? 100 : uiState.editorRatio() * 100"
-      />
-      @if (!uiState.inlineResults()) {
-        <div
-          class="split h"
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label="Resize editor and results"
-          (pointerdown)="dragRows($event)"
-          (dblclick)="uiState.editorRatio.set(0.55)"
-        ></div>
-        @if (tabStore.active(); as tab) {
-          @if (tab.kind === 'sql') {
-            <dm-results-panel class="results" [tabId]="tab.id" [connId]="tab.connId" />
+  <div class="center" #center>
+    <section class="work" [class.ro]="readOnly()">
+      <dm-tab-bar />
+      <!-- SQL tabs share one editor; it stays mounted (hidden) while a data tab is active. -->
+      <div class="sql" #work [hidden]="tabStore.active()?.kind !== 'sql'">
+        <!-- Inline mode shows results inside the editor, so it takes the whole height. -->
+        <dm-sql-editor
+          class="editor"
+          [class.full]="uiState.inlineResults()"
+          [style.flex-basis.%]="uiState.inlineResults() ? 100 : uiState.editorRatio() * 100"
+        />
+        @if (!uiState.inlineResults()) {
+          <div
+            class="split h"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize editor and results"
+            (pointerdown)="dragRows($event)"
+            (dblclick)="uiState.editorRatio.set(0.55)"
+          ></div>
+          @if (tabStore.active(); as tab) {
+            @if (tab.kind === 'sql') {
+              <dm-results-panel class="results" [tabId]="tab.id" [connId]="tab.connId" />
+            }
           }
         }
-      }
-    </div>
-    @if (!tabStore.active()) {
-      <div class="welcome">
-        <dm-logo [size]="56" />
-        <h1>Dolmen</h1>
-        <p>Open a tab to write SQL, or double-click a table in the explorer.</p>
-        <button class="btn primary" (click)="commandService.newTab()">
-          New tab <span class="kbd">{{ modifierKey }}T</span>
-        </button>
       </div>
-    }
-    <!-- One data editor per table tab, kept alive so pending edits survive tab switches. -->
-    @for (tableTab of tableTabs(); track tableTab.id) {
-      <dm-table-data class="data" [tab]="tableTab" [hidden]="tableTab.id !== tabStore.activeId()" />
-    }
-    <!-- One diagram per schema, also kept alive so its pan and zoom survive tab switches. -->
-    @for (diagramTab of diagramTabs(); track diagramTab.id) {
-      <dm-schema-diagram
-        class="diagram"
-        [tab]="diagramTab"
-        [hidden]="diagramTab.id !== tabStore.activeId()"
+      @if (!tabStore.active()) {
+        <div class="welcome">
+          <dm-logo [size]="56" />
+          <h1>Dolmen</h1>
+          <p>Open a tab to write SQL, or double-click a table in the explorer.</p>
+          <button class="btn primary" (click)="commandService.newTab()">
+            New tab <span class="kbd">{{ modifierKey }}T</span>
+          </button>
+        </div>
+      }
+      <!-- One data editor per table tab, kept alive so pending edits survive tab switches. -->
+      @for (tableTab of tableTabs(); track tableTab.id) {
+        <dm-table-data
+          class="data"
+          [tab]="tableTab"
+          [hidden]="tableTab.id !== tabStore.activeId()"
+        />
+      }
+      <!-- One diagram per schema, also kept alive so its pan and zoom survive tab switches. -->
+      @for (diagramTab of diagramTabs(); track diagramTab.id) {
+        <dm-schema-diagram
+          class="diagram"
+          [tab]="diagramTab"
+          [hidden]="diagramTab.id !== tabStore.activeId()"
+        />
+      }
+    </section>
+    <!-- Terminals stay alive while the island is hidden. -->
+    @if (terminalStore.tabs().length > 0) {
+      @if (uiState.terminalOpen()) {
+        <div
+          class="split hgap"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize the terminal"
+          (pointerdown)="dragTerminal($event)"
+          (dblclick)="uiState.terminalHeight.set(280)"
+        ></div>
+      }
+      <dm-terminal-panel
+        class="terminal"
+        [hidden]="!uiState.terminalOpen()"
+        [style.height.px]="uiState.terminalHeight()"
       />
     }
-  </section>
+  </div>
   @if (uiState.sidebarOpen()) {
     <div
       class="split v"

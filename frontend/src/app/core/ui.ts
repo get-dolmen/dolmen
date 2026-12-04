@@ -24,6 +24,8 @@ interface Persisted {
   inlineResults: boolean;
   /** Line width the SQL formatter fits parenthesised lists into. */
   formatWidth: number;
+  /** Height of the terminal island under the editor, in pixels. */
+  terminalHeight: number;
 }
 
 function loadPersisted(): Partial<Persisted> {
@@ -87,6 +89,9 @@ export class Ui {
   public readonly inlineResults = signal(this.saved.inlineResults ?? false);
   /** How long a parenthesised list may get before the formatter splits it. */
   public readonly formatWidth = signal(clampFormatWidth(this.saved.formatWidth));
+  /** The terminal island under the editor; its terminals live on while it is hidden. */
+  public readonly terminalOpen = signal(false);
+  public readonly terminalHeight = signal(this.saved.terminalHeight ?? 280);
   public readonly paletteOpen = signal(false);
   /** The settings page covers the workspace while open. */
   public readonly settingsOpen = signal(false);
@@ -116,6 +121,7 @@ export class Ui {
         scratchOpen: this.scratchOpen(),
         inlineResults: this.inlineResults(),
         formatWidth: this.formatWidth(),
+        terminalHeight: this.terminalHeight(),
       };
       writeJson(STORAGE_KEY, persisted);
     });

@@ -3,6 +3,7 @@ import { Commands } from '../../core/commands';
 import { ConnectionStore } from '../../core/connection.store';
 import { TxStore } from '../../core/tx.store';
 import { TabStore } from '../../core/tab.store';
+import { TerminalStore } from '../../core/terminal.store';
 import { Ui, MOD, isMac, isWindows } from '../../core/ui';
 import { Toasts } from '../../core/toast';
 import { ClickOutside, toggleMenuAt, type MenuPos } from '../../shared/click-outside';
@@ -27,6 +28,7 @@ const MENU_HEIGHT = 320;
 })
 export class Topbar {
   public readonly uiState = inject(Ui);
+  public readonly terminalStore = inject(TerminalStore);
   public readonly commandService = inject(Commands);
   public readonly connectionStore = inject(ConnectionStore);
   private tabStore = inject(TabStore);

@@ -3,6 +3,7 @@ import { Commands } from './core/commands';
 import { ConnectionStore } from './core/connection.store';
 import { Hotkeys } from './core/hotkeys';
 import { TabStore } from './core/tab.store';
+import { TerminalStore } from './core/terminal.store';
 import { MOD, Ui } from './core/ui';
 import { SchemaDiagram } from './features/diagram/schema-diagram';
 import { SqlEditor } from './features/editor/sql-editor';
@@ -14,6 +15,7 @@ import { Statusbar } from './features/statusbar';
 import { TabBar } from './features/tabs/tab-bar';
 import { TableData } from './features/table-data/table-data';
 import { SettingsPage } from './features/settings/settings-page';
+import { TerminalPanel } from './features/terminal/terminal-panel';
 import { Topbar } from './features/topbar/topbar';
 import { Logo } from './shared/logo';
 
@@ -35,6 +37,7 @@ const ISLAND_EDGE = 9;
     SchemaDiagram,
     Logo,
     SettingsPage,
+    TerminalPanel,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -43,9 +46,11 @@ export class App {
   public readonly uiState = inject(Ui);
   public readonly tabStore = inject(TabStore);
   public readonly commandService = inject(Commands);
+  public readonly terminalStore = inject(TerminalStore);
   public readonly modifierKey = MOD;
   private connectionStore = inject(ConnectionStore);
   private workArea = viewChild.required<ElementRef<HTMLElement>>('work');
+  private centerArea = viewChild.required<ElementRef<HTMLElement>>('center');
 
   public readonly tableTabs = computed(() =>
     this.tabStore.tabs().filter((tab) => tab.kind === 'table'),
@@ -77,6 +82,14 @@ export class App {
       this.uiState.editorRatio.set(
         Math.min(0.85, Math.max(0.15, (moveEvent.clientY - top) / height)),
       );
+    });
+  }
+
+  public dragTerminal(event: PointerEvent) {
+    const bottom = this.centerArea().nativeElement.getBoundingClientRect().bottom;
+    this.drag(event, 'row-resize', (moveEvent) => {
+      const height = Math.min(window.innerHeight * 0.75, Math.max(120, bottom - moveEvent.clientY));
+      this.uiState.terminalHeight.set(Math.round(height));
     });
   }
 

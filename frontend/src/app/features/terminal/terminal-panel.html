@@ -1,0 +1,53 @@
+<header>
+  <dm-icon class="lead" name="terminal" [size]="14" />
+  <div class="tabs" role="tablist" aria-label="Terminals">
+    @for (tab of store.tabs(); track tab.id) {
+      <div
+        class="tab"
+        role="tab"
+        [class.on]="tab.id === store.activeId()"
+        [class.exited]="tab.exitCode !== undefined"
+        [attr.aria-selected]="tab.id === store.activeId()"
+        (mousedown)="$event.button === 0 && store.activate(tab.id)"
+        (auxclick)="$event.button === 1 && store.close(tab.id)"
+        [title]="tab.exitCode !== undefined ? tab.title + ' (exited)' : tab.title"
+      >
+        <span class="ellipsis">{{ tab.title }}</span>
+        <button
+          class="close"
+          (mousedown)="$event.stopPropagation()"
+          (click)="store.close(tab.id)"
+          [attr.aria-label]="'Close ' + tab.title"
+        >
+          <dm-icon name="x" [size]="10" />
+        </button>
+      </div>
+    }
+  </div>
+  <button
+    class="btn ghost icon sm"
+    (click)="store.newShell()"
+    title="New shell"
+    aria-label="New shell"
+  >
+    <dm-icon name="plus" [size]="14" />
+  </button>
+  <span class="spacer"></span>
+  <button
+    class="btn ghost icon sm"
+    (click)="uiState.terminalOpen.set(false)"
+    title="Hide the terminal (Ctrl+`)"
+    aria-label="Hide the terminal"
+  >
+    <dm-icon name="chevron" [size]="14" />
+  </button>
+</header>
+<div class="views">
+  @for (tab of store.tabs(); track tab.id) {
+    <dm-terminal-view
+      [tab]="tab"
+      [active]="tab.id === store.activeId()"
+      [hidden]="tab.id !== store.activeId()"
+    />
+  }
+</div>

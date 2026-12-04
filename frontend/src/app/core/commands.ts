@@ -6,6 +6,7 @@ import { EditorBridge } from './editor-bridge';
 import { RunStore } from './run.store';
 import { SchemaStore } from './schema.store';
 import { TabStore } from './tab.store';
+import { TerminalStore } from './terminal.store';
 import { TableBridge } from './table-bridge';
 import { TxStore } from './tx.store';
 import { ScratchStore } from './scratch.store';
@@ -43,6 +44,7 @@ export class Commands {
   private toastService = inject(Toasts);
   private dialog = inject(Dialog);
   private uiState = inject(Ui);
+  private terminalStore = inject(TerminalStore);
   private tableBridge = inject(TableBridge);
   private transactionStore = inject(TxStore);
   private scratchStore = inject(ScratchStore);
@@ -79,6 +81,13 @@ export class Commands {
           : 'Show query results inline, under each statement',
         run: () => this.uiState.inlineResults.update((open) => !open),
       },
+      {
+        id: 'toggle-terminal',
+        label: this.uiState.terminalOpen() ? 'Hide the terminal' : 'Show the terminal',
+        hint: 'Ctrl+`',
+        run: () => this.terminalStore.toggle(),
+      },
+      { id: 'new-terminal', label: 'New terminal', run: () => this.terminalStore.newShell() },
       { id: 'new-connection', label: 'New connection…', run: () => this.newConnection() },
       {
         id: 'import-scratch',

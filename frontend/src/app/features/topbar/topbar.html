@@ -52,6 +52,15 @@
   }
   <button
     class="btn ghost icon"
+    (click)="terminalStore.toggle()"
+    [class.on]="uiState.terminalOpen()"
+    title="Toggle the terminal (Ctrl+`)"
+    aria-label="Toggle the terminal"
+  >
+    <dm-icon name="terminal" [size]="16" />
+  </button>
+  <button
+    class="btn ghost icon"
     (click)="uiState.sidebarOpen.set(!uiState.sidebarOpen())"
     [class.on]="uiState.sidebarOpen()"
     [title]="'Toggle explorer (' + modifierKey + 'B)'"

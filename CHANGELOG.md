@@ -14,8 +14,16 @@ release is published on the [GitHub releases page](https://github.com/get-dolmen
   writes always ask) and briefed on the connection, database and schema of the active tab.
   _Send to the Agent_, in the editor's context menu, pastes the selection or the statement under
   the cursor into it.
+- **Accent colour** (Settings › Appearance): eight presets or any colour of your own.
+- **Context menus** on query result cells (copy value, column name, row, selected rows) and in the
+  terminal (copy, paste, select all, clear, close).
 - **Settings › Agent** picks the agent, shows which ones are installed and whether agents can
   reach your databases.
+
+### Fixed
+
+- Right-clicking where Dolmen has no menu of its own no longer shows the webview's menu (Reload,
+  Inspect Element); it stays only in text fields and on selected text.
 
 ### Changed
 

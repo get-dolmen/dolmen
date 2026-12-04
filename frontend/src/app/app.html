@@ -39,8 +39,12 @@
     </div>
     @if (!tabStore.active()) {
       <div class="welcome">
-        <p>No tab open.</p>
-        <button class="btn primary" (click)="commandService.newTab()">New tab</button>
+        <dm-logo [size]="56" />
+        <h1>Dolmen</h1>
+        <p>Open a tab to write SQL, or double-click a table in the explorer.</p>
+        <button class="btn primary" (click)="commandService.newTab()">
+          New tab <span class="kbd">{{ modifierKey }}T</span>
+        </button>
       </div>
     }
     <!-- One data editor per table tab, kept alive so pending edits survive tab switches. -->

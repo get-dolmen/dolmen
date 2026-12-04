@@ -51,8 +51,20 @@
   gap: 10px;
   color: var(--text-muted);
 }
+.welcome h1 {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
 .welcome p {
-  margin: 0;
+  margin: 0 0 8px;
+}
+.welcome .kbd {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
 }
 .editor {
   flex: 0 0 55%;

@@ -10,6 +10,7 @@ import { Toasts } from '../core/toast';
 import { KIND_LABELS } from '../core/models';
 import { MOD } from '../core/ui';
 import { Api, errorText } from '../core/api';
+import { Logo } from '../shared/logo';
 import { ClickOutside } from '../shared/click-outside';
 import { formatCount, formatDuration } from '../shared/format';
 import { Events } from '@wailsio/runtime';
@@ -33,7 +34,7 @@ export interface UpdateView {
 
 @Component({
   selector: 'dm-statusbar',
-  imports: [ClickOutside],
+  imports: [ClickOutside, Logo],
   templateUrl: './statusbar.html',
   styleUrl: './statusbar.scss',
 })

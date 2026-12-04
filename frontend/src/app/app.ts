@@ -3,7 +3,7 @@ import { Commands } from './core/commands';
 import { ConnectionStore } from './core/connection.store';
 import { Hotkeys } from './core/hotkeys';
 import { TabStore } from './core/tab.store';
-import { Ui } from './core/ui';
+import { MOD, Ui } from './core/ui';
 import { SchemaDiagram } from './features/diagram/schema-diagram';
 import { SqlEditor } from './features/editor/sql-editor';
 import { Palette } from './features/palette/palette';
@@ -14,6 +14,7 @@ import { Statusbar } from './features/statusbar';
 import { TabBar } from './features/tabs/tab-bar';
 import { TableData } from './features/table-data/table-data';
 import { Topbar } from './features/topbar/topbar';
+import { Logo } from './shared/logo';
 
 /** Window edge to the middle of the gap next to a side island: one gap and a half, in pixels. */
 const ISLAND_EDGE = 9;
@@ -31,6 +32,7 @@ const ISLAND_EDGE = 9;
     Palette,
     TableData,
     SchemaDiagram,
+    Logo,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -39,6 +41,7 @@ export class App {
   public readonly uiState = inject(Ui);
   public readonly tabStore = inject(TabStore);
   public readonly commandService = inject(Commands);
+  public readonly modifierKey = MOD;
   private connectionStore = inject(ConnectionStore);
   private workArea = viewChild.required<ElementRef<HTMLElement>>('work');
 

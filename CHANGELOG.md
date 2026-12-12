@@ -3,7 +3,7 @@
 Notable changes to Dolmen. Versions follow [semantic versioning](https://semver.org); each
 release is published on the [GitHub releases page](https://github.com/get-dolmen/dolmen/releases).
 
-## [Unreleased]
+## [0.7.1] - 2026-12-12
 
 ### Fixed
 
@@ -86,4 +86,6 @@ release is published on the [GitHub releases page](https://github.com/get-dolmen
 - Restarting the MCP server on the same port (for example after saving its settings) could fail
   with "address already in use".
 
+[0.7.1]: https://github.com/get-dolmen/dolmen/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/get-dolmen/dolmen/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/get-dolmen/dolmen/compare/v0.5.0...v0.6.0

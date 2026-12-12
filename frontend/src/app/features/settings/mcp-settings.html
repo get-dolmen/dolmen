@@ -8,7 +8,13 @@
           >Listens on 127.0.0.1 only; every client must send the access token.</span
         >
       </span>
-      <input type="checkbox" class="switch" name="mcpEnabled" [(ngModel)]="mcpForm.enabled" />
+      <input
+        type="checkbox"
+        class="switch"
+        name="mcpEnabled"
+        [ngModel]="mcpForm.enabled"
+        (ngModelChange)="mcpForm.enabled = $event; saveMcp()"
+      />
     </label>
     @if (mcpStatus(); as mcp) {
       <div class="row">
@@ -32,6 +38,7 @@
           max="65535"
           name="mcpPort"
           [(ngModel)]="mcpForm.port"
+          (change)="saveMcp()"
         />
       </div>
     }
@@ -51,7 +58,13 @@
           <span class="row-label">Read</span>
           <span class="row-hint">Browse schemas and run read-only SQL.</span>
         </span>
-        <input type="checkbox" class="switch" name="mcpRead" [(ngModel)]="mcpForm.read" />
+        <input
+          type="checkbox"
+          class="switch"
+          name="mcpRead"
+          [ngModel]="mcpForm.read"
+          (ngModelChange)="mcpForm.read = $event; saveMcp()"
+        />
       </label>
       <label class="row">
         <span class="row-text">
@@ -73,6 +86,7 @@
           class="input mono"
           name="mcpDatabases"
           [(ngModel)]="mcpForm.databases"
+          (change)="saveMcp()"
           placeholder="All, or a list such as sales, analytics"
           spellcheck="false"
         />
@@ -84,6 +98,7 @@
           class="input mono"
           name="mcpSchemas"
           [(ngModel)]="mcpForm.schemas"
+          (change)="saveMcp()"
           placeholder="All, or a list such as public, reporting"
           spellcheck="false"
         />
@@ -140,9 +155,3 @@
     </div>
   </section>
 }
-
-<div class="actions">
-  <button type="button" class="btn primary" (click)="saveMcp()" [disabled]="mcpBusy() !== null">
-    {{ mcpBusy() === 'save' ? 'Saving…' : 'Save MCP settings' }}
-  </button>
-</div>

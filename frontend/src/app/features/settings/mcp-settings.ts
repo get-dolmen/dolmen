@@ -27,8 +27,11 @@ export class McpSettings {
   public readonly mcpStatus = signal<McpStatus | null>(null);
   public readonly mcpBusy = signal<'save' | 'token' | null>(null);
 
+  /** Saves wait for the settings to load, so a save never drops the token. */
+  private saving: Promise<void>;
+
   public constructor() {
-    void this.loadMcp();
+    this.saving = this.loadMcp();
   }
 
   public async loadMcp() {
@@ -55,28 +58,39 @@ export class McpSettings {
   public setMcpWrite(write: boolean) {
     this.mcpForm.write = write;
     if (write) this.mcpForm.read = true;
+    this.saveMcp();
   }
 
-  public async saveMcp() {
+  /**
+   * Every change applies at once, like the other settings pages. Saves run one
+   * after another so quick toggles reach the server in order.
+   */
+  public saveMcp() {
+    this.saving = this.saving.then(() => this.persistMcp());
+  }
+
+  private async persistMcp() {
+    const before = this.mcpStatus();
     this.mcpBusy.set('save');
     try {
       const status = await this.api.saveMcpConfig({
         enabled: this.mcpForm.enabled,
         port: Number(this.mcpForm.port),
-        token: this.mcpStatus()?.token ?? '',
+        token: before?.token ?? '',
         read: this.mcpForm.read,
         write: this.mcpForm.write,
         databases: splitList(this.mcpForm.databases),
         schemas: splitList(this.mcpForm.schemas),
       });
-      this.applyMcp(status);
+      this.mcpStatus.set(status);
       if (status.lastError) this.toastService.error(status.lastError);
-      else
-        this.toastService.success(
-          status.running ? 'MCP server is listening' : 'MCP settings saved',
-        );
+      else if (status.running && (!before?.running || before.port !== status.port))
+        this.toastService.success(`MCP server is listening on port ${status.port}`);
+      else if (!status.running && before?.running) this.toastService.success('MCP server stopped');
     } catch (error) {
+      // Nothing was saved: show what is really in effect.
       this.toastService.error(errorText(error));
+      if (before) this.applyMcp(before);
     } finally {
       this.mcpBusy.set(null);
     }

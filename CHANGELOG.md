@@ -3,6 +3,14 @@
 Notable changes to Dolmen. Versions follow [semantic versioning](https://semver.org); each
 release is published on the [GitHub releases page](https://github.com/get-dolmen/dolmen/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- **Settings › MCP server** applies each change at once, like the other settings pages: turning
+  the server on no longer needed a Save button at the bottom of the page, and leaving without it
+  silently undid the change.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added
